@@ -20,6 +20,14 @@ The format that worked best for a game: a short narrated story about one player,
 - **The end card is the game icon plus a join line, and nothing else.** No gameplay clip tacked on the end: the viewer goes to the page to see more.
 - **Every shot shows something happening** and reads on a phone. No sky-only shots, no dark scenes, no character standing still. A character must never clip through the scenery.
 
+## Narrator and world
+- **One cute narrator** in every video, original to the game, with simple faces that change with the line: bored or flat on a dull line, a gasp on a surprise, ^ ^ with a big open smile on a win. No blush, no staring goggle eyes.
+- **The world sets the tone.** Bright deep-blue sky, clouds, a busy town or the game's own map, a few people standing about. Grey skies and empty flat ground look unfinished next to the trend videos.
+- **Film in the game's own maps** as soon as there are any. It sells the game and it looks better than anything built for the video.
+
+## Scripts save model time
+Write each repeated job as a script once and run it, rather than having an agent redo the steps by hand each time (this is the point of the "engine" videos that go around). The story kit already does this: a new video is a `script.txt` plus a `shots.py`, then one `engine/run.sh` command. Spend the model's time on the script and the shots, not on running ffmpeg.
+
 ## Layout (1080 x 1920, 30 fps)
 - The video fills the screen.
 - The headline sits over the top on a soft dark fade.
@@ -46,6 +54,9 @@ No long descriptions. A caption is:
 
 ## Voice
 - A free local text-to-speech voice is fine as the default. Pick one voice and keep it for every line and every video.
+- The "In this town" trend narrator is ElevenLabs Adam with its "Alien" voice effect (higher, with a wobble). The free match the first game's owner picked by ear: Kokoro `am_adam` raised 4 semitones with a 0.08 wobble (`story-kit/src/kokoro_voice.py` defaults). Never clone a real person's voice.
+- Put half a second before the first word (the story kit's assemble step does it), or the opening line is lost as the video starts.
+- The voice sits clearly over the music: the assemble step compresses it to about -11 LUFS overall.
 - A paid voice needs the owner's OK, and its plan must allow commercial use. Free tiers often do not.
 - Voice over real pictures beats plain footage with music.
 

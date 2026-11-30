@@ -106,7 +106,7 @@ The rule of thumb for models: Fable for design, architecture and hard bugs; Opus
 | `library/<Thread>/<Thread Name>.md` | Each agent's starting file: lane, model, what to read first, how it takes work, known traps, skills |
 | `library/<Thread>/<Helper>/` | Each helper agent's starting file |
 | `library/Growth-Agent/playbooks/` | Home recommendations, funnels, the benchmark sheet, go or no-go, A/B tests, store copy and event cards, ads basics, short video format, reels study, Buffer posting |
-| `library/Growth-Agent/story-kit/` | Tools for the animated story video: voice, re-voice, assemble |
+| `library/Growth-Agent/story-kit/` | The animated story video: the scene engine (narrator, faces, day worlds), voice, re-voice, assemble, and a one-command run |
 | `library/Motion-FX-Agent/video-tools/` | Recording tips, a shot list template, the page video cut and the story clip cut |
 | `memory/` | Word for word copies of the project instructions and project memory, written during setup and kept current by Sync-Agent |
 | `starter-game-repo/` | Everything a new game repo starts with: `CLAUDE.md` (studio rules), `dot-claude/` (agent definitions and skills; becomes `.claude/`), issue forms and labels, the Rojo layout, `rokit.toml`, the check gate, starter modules (remotes, saves, analytics, restart notice), unit tests and the UI gate (`tools/cloudcheck`), and the check, automerge, labels, publish, restart, flags, upload and asset permission workflows |
