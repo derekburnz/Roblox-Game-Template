@@ -1,12 +1,12 @@
 # Roblox story video playbook
 
 Built from 9 popular reference videos in this format (analysed with `tools/analyze_inspo.py`).
-The strongest style is the first-person "Eddie" story: result-first hook, one impossible rule,
-fast cuts. Treat the two worked examples in `videos/` as the gold standard.
+The strongest style is the first-person kid narrator story: result-first hook, one impossible rule,
+fast cuts. Start from the example in `videos/`. Keep the narrator and every line original to your game.
 
 ## 1. Numbers to hit
 
-| Metric | Gold standard (3 Eddie videos) | All 9 | Our target |
+| Metric | Gold standard (3 best first-person videos) | All 9 | Our target |
 |---|---|---|---|
 | Length | 111-123s | 68-140s | 60-120s (default ~110s) |
 | Words | 475-518 | 333-608 | ~4.3 words per second of video |
@@ -29,7 +29,6 @@ consequence, ending on the most visual word. It must show a scene the viewer has
 understood yet (open loop).
 - "I ran past one guy in a race, and his entire body got glued to my back!"
 - "I took one wrong turn in the world's biggest race, and 10,000 runners followed me straight off a cliff."
-- "I looked in the mirror this morning, and my reflection was standing inside a burning school, covered in blood!"
 - Follow with a 3-6 word contradiction or escalation: "But I didn't have a single scratch!" /
   "Then I overtook another guy! He got stuck too!"
 
@@ -39,13 +38,13 @@ no lore dump.
 
 **8-15s SOCIETY EXAMPLES.** 2-3 rapid, funny or relatable consequences of the rule, each a
 mini-vignette with its own shot: "That's why professional racers never overtake anyone..."
-/ "Kids check their reflections before exams. My dad once saw himself getting hit by a car,
-so he stayed home the next day."
+/ "Kids check their reflections before exams. My dad once saw himself tripping over a cat,
+so he wore his trainers the next day."
 
 **~15s THE "BUT" PIVOT.** "But [I accidentally / last Tuesday / there's one rule]..." Puts the
 narrator into the worst case of the rule, with a number: "But I'd accidentally entered the
 world's biggest race. Ten thousand contestants! And I'd started in last place."
-Optionally the narrator intro: "My name is Eddie, and I'm 13."
+Optionally a one-line narrator intro with your own character's name and age.
 
 **15-75s ESCALATION LADDER.** Every 8-12s the situation doubles (one, ten, a hundred, a
 thousand). Rules:
@@ -62,13 +61,13 @@ itself to win (the glued crowd becomes a human train, the road follows the leade
 re-opens the loop: "The world's biggest swimming race." / "Don't turn around." /
 "Good news! Your commute just got shorter." Last line 2-6 words.
 
-Voice: first person past tense ("I") for the Eddie format. Second person present ("you")
+Voice: first person past tense ("I") for the first-person narrator format. Second person present ("you")
 works for emotional stories (grandpa / dad) but runs slower; prefer "I" for retention.
 
 ## 3. Hook checklist (first 15 seconds decide everything)
 - [ ] Word 1 at 0.00s, a cut by 0.6s, 3-4 cuts in the first 3s.
 - [ ] Frame 0 is mid-action and mid-camera-move (running, falling, pushing in), never static.
-- [ ] The weird thing is ON SCREEN in the first 2s (glued runner, burning reflection).
+- [ ] The weird thing is ON SCREEN in the first 2s (glued runner, a reflection that waves first).
 - [ ] A big reaction close-up of the protagonist (huge eyes) within the first 4s.
 - [ ] The rule line is literally illustrated (show the mechanic happening, not people talking).
 - [ ] Each society example is its own location and character (teacher, kid, dad).

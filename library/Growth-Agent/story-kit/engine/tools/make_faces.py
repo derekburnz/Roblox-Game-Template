@@ -148,15 +148,6 @@ def mustache(d, cx=0.5, cy=0.38):
     thick_line(d, arc_pts(cx + 0.065, cy - 0.005, 0.07, 0.03, 10, 170), 18 * SS, BLACK)
 
 
-def blood(d, cx, cy):
-    thick_line(d, arc_pts(cx, cy, 0.125, 0.145, 0, 360, 40), 7 * SS, RED)
-    for (ox, ln, wd) in [(-0.07, 0.30, 16), (-0.02, 0.42, 20), (0.04, 0.26, 14), (0.085, 0.18, 11)]:
-        x = cx + ox; y0 = cy - 0.06
-        thick_line(d, [(x, y0), (x + 0.004, y0 - ln)], wd * SS, RED)
-    ell(d, cx - 0.06, cy + 0.11, 0.05, 0.02, RED)
-    thick_line(d, [(cx - 0.13, cy + 0.02), (cx - 0.17, cy - 0.12)], 7 * SS, DRED)
-
-
 def sweat(d, cx, cy):
     poly(d, [(cx, cy + 0.05), (cx - 0.025, cy - 0.005), (cx + 0.025, cy - 0.005)], (150, 200, 255, 255))
     ell(d, cx, cy - 0.01, 0.026, 0.026, (150, 200, 255, 255))
@@ -182,7 +173,6 @@ def face(spec):
     if "mustache" in ext:
         mustache(d, cy=spec.get("mouth_y", 0.27) + 0.11)
     mouth(d, spec.get("mouth", "flat"), cy=spec.get("mouth_y", 0.27), s=spec.get("mouth_s", 1.0))
-    if "blood" in ext: blood(d, 0.5 - ex, ey)
     if "sweat" in ext: sweat(d, 0.5 + ex + 0.14, ey + 0.08)
     if "cheeks" in ext: cheeks(d)
     return im.resize((512, 512), Image.LANCZOS)
@@ -199,7 +189,7 @@ def atlas(out, name, specs):
 
 
 # ---------------------------------------------------------------- expression sets (index = cell)
-EDDIE = [
+HERO = [
     dict(eyes="round", mouth="flat"),                                         # 0 neutral
     dict(eyes="wide", mouth="grimace", psize=0.18),                           # 1 shocked
     dict(eyes="wide", mouth="scream", psize=0.16, brows=25),                  # 2 scream
@@ -216,18 +206,6 @@ EDDIE = [
     dict(eyes="spiral", mouth="o", rings=True, brows=30),                     # 13 horrified small mouth
     dict(eyeL="squint", eyeR="round", mouth="grimace", brows=-15, look=0),    # 14 angry-confused
     dict(eyes="wide", mouth="o", psize=0.16, brows=30, extras=("sweat",)),    # 15 scared sweat
-]
-REFLECT = [
-    dict(eyes="spiral", mouth="grimace", rings=True, extras=("blood",)),          # 0 shocked bloody
-    dict(eyes="spiral", mouth="scream", rings=True, extras=("blood",)),           # 1 scream
-    dict(eyes="spiral", mouth="frown", rings=True, extras=("blood",)),            # 2 stare sad
-    dict(eyes="spiral", mouth="talk", rings=True, extras=("blood",)),             # 3 talk
-    dict(eyeL="closed", eyeR="squint", mouth="frown", rings=True, extras=("blood",)),  # 4 squeezed
-    dict(eyes="spiral", mouth="o", rings=True, extras=("blood",)),                # 5 small o
-    dict(eyes="spiral", mouth="grimace_wide", rings=True, extras=("blood",)),     # 6 big grimace
-    dict(eyes="spiral", mouth="laugh", rings=True, extras=("blood",)),            # 7 open shout
-    dict(eyes="round", mouth="flat"),                                             # 8 normal
-    dict(eyes="half", mouth="flat"),                                              # 9 bored normal
 ]
 TEACHER = [
     dict(eyes="half", mouth="frown", extras=("mustache",)),                    # 0 unimpressed
@@ -268,6 +246,6 @@ PLAIN = [
 if __name__ == "__main__":
     out = sys.argv[1] if len(sys.argv) > 1 else "assets/faces"
     os.makedirs(out, exist_ok=True)
-    for n, s in [("eddie", EDDIE), ("reflect", REFLECT), ("teacher", TEACHER), ("girl", GIRL),
+    for n, s in [("hero", HERO), ("teacher", TEACHER), ("girl", GIRL),
                  ("dad", DAD), ("yellow", YELLOW), ("plain", PLAIN)]:
         atlas(out, n, s)

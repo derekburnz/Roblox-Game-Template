@@ -5,7 +5,7 @@ Cell indices are fixed for every character (see EYES / MOUTHS below and rbx/char
 import os, sys
 from PIL import Image, ImageDraw
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import make_faces as F   # drawing primitives (eye, mouth, brow, blood, mustache, sweat, cheeks)
+import make_faces as F   # drawing primitives (eye, mouth, brow, mustache, sweat, cheeks)
 
 C = F.C
 # eye cell specs: (left kind, right kind, extra kwargs)
@@ -82,8 +82,6 @@ def draw_eyes(spec_l, spec_r, kw, style):
     if kw.get("tears"):
         for cx in (0.5 - ex, 0.5 + ex):
             F.thick_line(d, [(cx, ey - 0.1), (cx + 0.01, ey - 0.38)], 14 * F.SS, (120, 190, 255, 220))
-    if "blood" in style.get("extras", ()):
-        F.blood(d, 0.5 - ex, ey)
     if "freckles" in style.get("extras", ()):
         for dx in (-0.06, 0, 0.06):
             for cx in (0.5 - ex, 0.5 + ex):
@@ -129,8 +127,7 @@ def build(out, name, style):
 
 
 STYLES = {
-    "hero": {},                                                  # Eddie-type lead
-    "hero_blood": {"extras": ("blood",), "rings": True},         # injured / reflection version
+    "hero": {},                                                  # first-person kid narrator
     "mustache": {"extras": ("mustache",)},                       # teachers, dads, shopkeepers
     "plain": {"eye_size": 0.95},                                 # extras / crowd
     "kid": {"eye_size": 1.2, "extras": ("freckles",)},           # younger sibling

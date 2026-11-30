@@ -198,7 +198,7 @@ MIRROR = dict(x=3.5, z=6.4, w=3.9, h=5.4)
 
 
 def bedroom(night=False, bathroom=False, real=None):
-    """Eddie's bedroom. Returns anchors. Collections: REAL (static+lights, mirrored by the mirror
+    """The narrator's bedroom. Returns anchors. Collections: REAL (static+lights, mirrored by the mirror
     portal), BR_wall (back wall with mirror hole, not mirrored)."""
     real = real or collection("REAL")
     st = collection("BR_static", real)

@@ -3,7 +3,7 @@ In videos/<slug>/shots.py:
 
     from shotkit import *
     V = Video(__file__)
-    @V.shot(1, V.w(0), V.w(8), "Eddie sprinting, a runner glued to his back")
+    @V.shot(1, V.w(0), V.w(8), "Hero sprinting, a runner glued to his back")
     def s01():
         ...build the set, characters, camera; sfx(t, "whoosh")...
 

@@ -118,7 +118,7 @@ def shirt_material(name, base, kind=None, c2=None):
 
 class Char:
     def __init__(self, name, skin="#f1dfc6", shirt="#8db8ee", pants="#3d5fb8", hair="spiky",
-                 hair_color="#a05f37", face="eddie", sleeves="short", bolt=None, vneck=None,
+                 hair_color="#a05f37", face="hero", sleeves="short", bolt=None, vneck=None,
                  shirt_kind=None, shirt_c2=None, pants_kind=None, pants_c2=None, extras=(),
                  loc=(0, 0, 0), rot=0.0, coll=None, scale=1.0, seed=1):
         self.name = name
@@ -268,7 +268,7 @@ class Char:
             cyl(f"{self.name}_btn{i}", 0.05, 0.03, (0, -0.55, 1.55 - i * 0.4), Mw, 12, rot=(90, 0, 0),
                 parent=self.hip, coll=self.coll)
 
-    def _x_backpack(self, label="EDDIE"):
+    def _x_backpack(self, label="ME"):
         M = mat("backpack_orange", hexc("#e2582a"), 0.55)
         Ms = mat("backpack_strap", hexc("#6a2d1a"), 0.6)
         bp = box(self.name + "_bp", (1.7, 0.75, 1.9), (0, 0.9, 1.0), M, 0.14, parent=self.hip, coll=self.coll)
@@ -394,16 +394,9 @@ class Char:
 
 
 # ------------------------------------------------------------ presets
-def eddie(name="Eddie", **kw):
+def hero(name="Hero", **kw):
     a = dict(skin="#f1dfc6", shirt="#8db8ee", pants="#3c5cbc", hair="spiky", hair_color="#7c4426",
              face="hero", bolt="#f2c14e", vneck="#a8cdf6")
-    a.update(kw)
-    return Char(name, **a)
-
-
-def reflection_eddie(name="Reflect", **kw):
-    a = dict(skin="#e9cdb0", shirt="#2d4a44", shirt_kind="burnt", shirt_c2="#6e1a12", pants="#2a3348",
-             hair="spiky", hair_color="#74401f", face="hero_blood", bolt="#e8762c", vneck="#3a5a52")
     a.update(kw)
     return Char(name, **a)
 

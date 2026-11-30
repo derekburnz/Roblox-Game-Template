@@ -9,7 +9,7 @@ SYSTEM = platform.system()  # Windows / Darwin / Linux
 
 DEFAULTS = {
     "blender": "",                        # Blender executable; empty = auto-detect
-    "voice_id": "skghcThhrhzKre1Ny7M7",   # ElevenLabs narrator voice
+    "voice_id": "skghcThhrhzKre1Ny7M7",   # ElevenLabs narrator voice (optional path; Kokoro is the default). Replace with a voice you have rights to
     "tts_model": "eleven_v4",
     "sfx_model": "eleven_text_to_sound_v2",
     "whisper_python": "",                 # a python that has faster-whisper; empty = the python running the tool

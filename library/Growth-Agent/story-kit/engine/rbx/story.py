@@ -8,7 +8,7 @@ In videos/<slug>/shots.py:
     @S(1, 0, 7, "desc")          # shot 1 = script words 0..7 (None = to the end)
     def s01(t0, t1): ...
 
-Cast: eddie, leo, pickle, grandma, pilot, mayor, gus, townie(i)  (each gets blinks + breathing).
+Cast: hero, leo, pickle, grandma, pilot, mayor, gus, townie(i)  (each gets blinks + breathing).
 Acting: laugh, drift, dangle, fly, look_at, facing, lips (lip flaps on the narration words).
 Scenes: class_scene (+kids_float), sky_scene/cloud_ring, town_scene.
 Crowds: crowd_src (hidden source group) + crowd (instances that rise/drift), human_chain.
@@ -59,8 +59,8 @@ def _live(ch, t0, t1, expr="neutral", br=0.8):
     return ch
 
 
-def eddie(t0, t1, expr="neutral", **kw):
-    return _live(chars.eddie(**kw), t0, t1, expr)
+def hero(t0, t1, expr="neutral", **kw):
+    return _live(chars.hero(**kw), t0, t1, expr)
 
 
 def leo(t0, t1, expr="neutral", **kw):
