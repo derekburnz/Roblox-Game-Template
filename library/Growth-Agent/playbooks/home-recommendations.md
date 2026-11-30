@@ -32,6 +32,7 @@ The tile is a promise about the first minute. A tile that wins the tap and loses
 ## Icon and thumbnails
 - One clear subject with a readable face or action. Show the feeling and the one mechanic that makes the game different.
 - Check at phone size: about 150 px wide for a thumbnail and about 50 px for the icon. If it does not read, make the subject bigger.
+- qptr.io (free, no login) drops a thumbnail into a mock Roblox Home, Search or Charts page between real games, on desktop, phone and console. Upload the picture, type the game's name and look at the phone view. In the first game's check, small words on the thumbnail could not be read on a phone and lighter pictures looked washed out next to the bright, high-contrast neighbours: one big subject, one or two big words at most, strong colour.
 - Three words at most on a picture, huge and high contrast. A picture named after a feature does worse than one that shows an action.
 - Never crop the main character. Do not copy another game's layout.
 - Home thumbnails can be tested: upload a set and Roblox rotates them. Give each about 1,000 impressions before judging, then replace the worst. One new thumbnail every 4 to 5 days at most; tap rate decays, so keep one spare ready.

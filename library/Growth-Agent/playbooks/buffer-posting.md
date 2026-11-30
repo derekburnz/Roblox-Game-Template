@@ -23,6 +23,14 @@ Follow the caption rule in `short-video-format.md`: game name, link, three to fi
 ## Swapping a queued post
 When a better version of a video is approved, replace the queued one rather than adding a second. Read the queue back afterwards.
 
+How it worked from a cloud thread driving the owner's Chrome:
+1. Push the new file to a branch of a repo the browser can read (a public game repo works), so the Buffer tab can fetch it from `raw.githubusercontent.com`.
+2. Open the post's edit (pencil). Hover the video thumbnail and click its X to remove the old video.
+3. In the page, fetch the file, wrap it in a `File`, put it on the editor's `input[type=file]` with a `DataTransfer`, and fire a `change` event. This is the same as the owner picking the file.
+4. Check the new media URL in the editor: Buffer media ids are MongoDB ObjectIds, so the first 8 hex digits are a Unix time. A new id means the new upload took.
+5. Save, and do the same for each app's post.
+A site with a strict content policy (Roblox Creator Hub, for example) blocks that fetch. There, open a tab on a site that allows it with a real button click, fetch there, and send the bytes back with `window.opener.postMessage`.
+
 ## Results
 A few days after each post, read views, likes, comments and follows per video per app (from each app's page or Buffer's own stats) and append a row to the results table in `library/Growth-Agent/Social-Video-Agent/`. Tell the owner in a few lines which story and which app did best.
 

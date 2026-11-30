@@ -1,6 +1,11 @@
 """Voice a story script with Kokoro, a free text-to-speech model that runs locally, and write word timings.
 
-python3 kokoro_voice.py <workspace> <slug> [--voice af_bella] [--speed 1.1] [--wpm 255]
+python3 kokoro_voice.py <workspace> <slug> [--voice am_adam] [--pitch 4] [--wobble 0.08] [--speed 1.1] [--wpm 255]
+
+Default voice: am_adam raised 4 semitones with a light 5.5 Hz wobble. That is the closest free match to the
+"In this town" trend narrator (ElevenLabs Adam with its "Alien" voice effect); the first game's owner picked it
+by ear after +3 sounded a little deep. --pitch keeps the timing; --wobble is the vibrato depth (0 = off).
+The plain voice: --voice af_bella --pitch 0 --wobble 0.
 
 Reads   <workspace>/videos/<slug>/script.txt  (one line or more of narration; lines starting with # are skipped)
 Writes  <workspace>/videos/<slug>/audio/voice.wav (48 kHz mono), voice.m4a, words.json, sentences.json
@@ -32,7 +37,9 @@ def opt(name, default):
     return args[args.index(name) + 1] if name in args else default
 
 
-voice = opt("--voice", os.environ.get("KOKORO_VOICE", "af_bella"))
+voice = opt("--voice", os.environ.get("KOKORO_VOICE", "am_adam"))
+pitch = float(opt("--pitch", 4.0))
+wobble = float(opt("--wobble", 0.08))
 speed = float(opt("--speed", 1.1))
 wpm = float(opt("--wpm", 255))
 KD = os.environ.get("KOKORO_DIR", os.path.join(os.getcwd(), "kokoro"))
@@ -94,7 +101,13 @@ cur = len(words) / (t / 60)
 f = max(0.9, min(1.35, wpm / cur))
 raw = os.path.join(ad, "raw48.wav")
 sf.write(raw, v, SR)
-subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", raw, "-af", f"atempo={f:.4f}", "-ar", "48000", "-ac", "1",
+fx = f"atempo={f:.4f}"
+if pitch:
+    r = 2 ** (pitch / 12)
+    fx += f",asetrate={SR}*{r:.5f},aresample={SR},atempo={1 / r:.5f}"
+if wobble:
+    fx += f",vibrato=f=5.5:d={wobble}"
+subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", raw, "-af", fx, "-ar", "48000", "-ac", "1",
                 os.path.join(ad, "voice.wav")], check=True)
 for w in words:
     w["start"] = round(w["start"] / f, 3)

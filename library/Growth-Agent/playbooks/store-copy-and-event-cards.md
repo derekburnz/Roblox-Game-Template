@@ -38,6 +38,9 @@ Roblox events show on the game page and can notify players who tap "Notify me".
 ## Group posts and announcements
 - Short, with the one thing to do. Post only after the live check passes.
 - "Notify everyone" style posts are for real updates, not for every fix.
+- Only post facts checked against the live code: the real unlock (for example "opens from Tier 2"), the real end date, a code only if it exists.
+- The group text filter blocks more than you expect; in the first game it blocked "Roblox" and "games". Never write "free".
+- Posting from the owner's browser: Communities > the group > Announcements > Create. Title (up to about 100 characters), Content (up to 1,000), an optional 930x480 picture, and a "Send notification to all members" box. The content box is a rich-text editor that may ignore a plain click; focus it from the page before typing. Read the group page back afterwards to confirm the post is up.
 
 ## Release checklist (every update)
 1. The publish is green and the new version is live.
