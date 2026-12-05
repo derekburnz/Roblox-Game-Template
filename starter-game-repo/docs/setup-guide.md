@@ -89,4 +89,6 @@ The labels in `.github/labels.json` are created by the `repo-labels` workflow: i
 - **Studio says "Failed to fetch place info":** log out of Studio, close every Studio window and sign in again.
 - **A publish fails with HTTP 409:** Studio has the place open in Team Create and holds it. Close that Studio session and run publish again.
 - **Every Actions job fails in seconds:** check the account's billing status and the run's annotations. After the fix, update each pull request's branch to get fresh runs.
-- **A new picture draws blank in game:** it is still in moderation, or it is owned by a user while the game is group owned.
+- **A new picture draws blank in game:** it is still in moderation, or it is owned by a user while the game is group owned. Run `run-luau` with `AssetCheck.luau` and the ids: `fetch=Success` means it loads, `ours=false` means it needs a re-upload owned by the group.
+- **A pull request is all green with auto-merge on, but GitHub says it is blocked** ("2 of 2 required status checks are expected"): a cancelled check suite made after the green one counts as the latest. Turn auto-merge off and on again for that pull request, which starts a fresh run.
+- **A switch that is off in the store still acted on at server start:** the code read it before the first store read. Use `LiveFlags.waitReady` (see `src/shared/LiveFlags.luau`).

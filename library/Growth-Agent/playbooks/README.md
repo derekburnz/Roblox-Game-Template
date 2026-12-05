@@ -13,4 +13,5 @@ One file per job. Read the one for the task before starting it.
 | `ads-basics.md` | Sponsored tiles on Home and Search, which the owner runs |
 | `short-video-format.md` | The rules for short videos and the game page video |
 | `reels-study.md` | What short videos that spread do, the reasons behind the format |
+| `wind-down.md` | Ending active work on a game without hurting the players still in it |
 | `buffer-posting.md` | How a video goes out to several apps, only on the owner's say |
