@@ -55,7 +55,15 @@ Add more only when a workflow needs them:
 | universe-messaging-service | `universe-messaging-service:publish` | the in-game countdown before a restart (`restart-servers`, and `publish` when it restarts) |
 | assets | `asset:read`, `asset:write` | `upload-asset` (pictures and sounds) |
 | asset-permissions | `asset-permissions:write` | `asset-permissions` (share the game's pictures and sounds with the experience) |
-| universe.analytics | `universe.analytics:read` | reading analytics | Why so narrow: if a key leaks, it can do only what it was given.
+| universe.analytics | `universe.analytics:read` | `analytics` (the daily read). For a group-owned game the key must be made by the group's owner (secret `OWNER_KEY`) or under the group |
+| universe, universe.place | `universe:write`, `universe.place:write` | `store-page` (the game's name and description) |
+| legacy-universe, universe.thumbnail | `legacy-universe:manage`, `universe.thumbnail:read`, `universe.thumbnail:write` | `store-media` (icon, thumbnails, Home thumbnail tests) |
+| game-pass | `game-pass:read`, `game-pass:write` | `game-passes` |
+| developer-product | `developer-product:read`, `developer-product:write` | `dev-products` |
+| legacy-universe.badge | `legacy-universe.badge:manage-and-spend-robux` | `badges` (free badges only: every create sends a cost of 0) |
+| luau-execution-sessions | `luau-execution-sessions:write` | `run-luau` (Smoke.luau and AssetCheck.luau) |
+
+Why so narrow: if a key leaks, it can do only what it was given.
 
 4. **Accepted IP addresses**: `0.0.0.0/0`. Why: GitHub's runners have no fixed address.
 5. Set an expiry date if you like, then **Save and Generate Key** and copy it.
@@ -81,4 +89,6 @@ The labels in `.github/labels.json` are created by the `repo-labels` workflow: i
 - **Studio says "Failed to fetch place info":** log out of Studio, close every Studio window and sign in again.
 - **A publish fails with HTTP 409:** Studio has the place open in Team Create and holds it. Close that Studio session and run publish again.
 - **Every Actions job fails in seconds:** check the account's billing status and the run's annotations. After the fix, update each pull request's branch to get fresh runs.
-- **A new picture draws blank in game:** it is still in moderation, or it is owned by a user while the game is group owned.
+- **A new picture draws blank in game:** it is still in moderation, or it is owned by a user while the game is group owned. Run `run-luau` with `AssetCheck.luau` and the ids: `fetch=Success` means it loads, `ours=false` means it needs a re-upload owned by the group.
+- **A pull request is all green with auto-merge on, but GitHub says it is blocked** ("2 of 2 required status checks are expected"): a cancelled check suite made after the green one counts as the latest. Turn auto-merge off and on again for that pull request, which starts a fresh run.
+- **A switch that is off in the store still acted on at server start:** the code read it before the first store read. Use `LiveFlags.waitReady` (see `src/shared/LiveFlags.luau`).

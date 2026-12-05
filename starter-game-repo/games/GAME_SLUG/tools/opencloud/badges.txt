@@ -1,0 +1,3 @@
+# Badges for badges.sh create: key|name|description|icon file (512x512 PNG in assets/GAME_SLUG/exports/icons/).
+# The key is the game's Config.Badges entry. Replace the example line with your own before the first create.
+firstJoin|Welcome|Join the game for the first time.|GAME_PREFIX_Icon_Badge_Welcome.png

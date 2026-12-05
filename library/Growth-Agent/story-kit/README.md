@@ -52,7 +52,7 @@ The biggest step up in the first game's videos was filming inside the game's rea
 4. `tools/assemble.sh --main .../out/final.mp4 --voice .../audio/mix.m4a --endcard endcard.png --out story.mp4 --music track.ogg` (run.sh calls it when given `--endcard`). It adds a 0.5 s lead-in and lifts the voice; `--lead 0 --voice-boost 0` turns both off.
 5. Check the whole video on a phone, then give it to the owner. Nothing is posted without their say.
 
-To change the voice later: `python3 src/revoice.py <workspace> <slug> --voice <name>`, re-mix, then assemble again. `--replace "old words=new words"` swaps a phrase, for example when the trend's opening line changes.
+To change the voice later: `python3 src/revoice.py <workspace> <slug>` (the narrator voice by default, or `--voice <name> --pitch <semitones> --wobble <depth>`), re-mix, then assemble again. `--replace "old words=new words"` swaps a phrase, for example when the trend's opening line changes.
 
 ## The end card
 One picture, 1080x1920: the game icon plus a join line. Nothing else. No gameplay clip after the story by default, so the viewer goes to the game page to see more. Model-Agent makes it once and it is reused on every video.
@@ -70,4 +70,4 @@ One picture, 1080x1920: the game icon plus a join line. Nothing else. No gamepla
 - Keep finals only in the library, under 95 MB each.
 
 ## Status
-Tested end to end on the example story (voice, preview, cues, frames, captions, assemble) after the move into this repo. `kokoro_voice.py` and `assemble.sh` gained the voice and lead-in defaults above; `revoice.py` was not changed.
+Tested end to end on the example story (voice, preview, cues, frames, captions, assemble) after the move into this repo. `kokoro_voice.py` and `assemble.sh` gained the voice and lead-in defaults above. `revoice.py` now has the same voice defaults and effect (`--voice`, `--pitch`, `--wobble`), so a re-voiced story sounds like a new one; its filter chain was checked to keep the timing.

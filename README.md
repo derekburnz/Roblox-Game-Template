@@ -101,15 +101,16 @@ The rule of thumb for models: Fable for design, architecture and hard bugs; Opus
 | Path | Holds |
 |---|---|
 | `README.md` | This file: what the repo is, the setup steps, the roster |
-| `library/Setup/` | Project instructions text, coordinator guide, roster and routing, working rules, sync rules, secret names, owner preferences, scheduled tasks, the memory seed |
+| `EXAMPLES.md` | Worked examples: how each piece is used, step by step, taken from the first game made with this template |
+| `library/Setup/` | Project instructions text, coordinator guide, roster and routing, working rules, sync rules, secret names, owner preferences, scheduled tasks, the memory seed, and moving or rebuilding the project (`6-moving-or-rebuilding.md`) |
 | `library/Coordinator/` | The coordinator's own file: routing table, top rules, idle check, how to start threads |
 | `library/<Thread>/<Thread Name>.md` | Each agent's starting file: lane, model, what to read first, how it takes work, known traps, skills |
 | `library/<Thread>/<Helper>/` | Each helper agent's starting file |
-| `library/Growth-Agent/playbooks/` | Home recommendations, funnels, the benchmark sheet, go or no-go, A/B tests, store copy and event cards, ads basics, short video format, reels study, Buffer posting |
+| `library/Growth-Agent/playbooks/` | Home recommendations, funnels, the benchmark sheet, go or no-go, A/B tests, store copy and event cards, ads basics, short video format, reels study, Buffer posting, winding a game down |
 | `library/Growth-Agent/story-kit/` | The animated story video: the scene engine (narrator, faces, day worlds), voice, re-voice, assemble, and a one-command run |
 | `library/Motion-FX-Agent/video-tools/` | Recording tips, a shot list template, the page video cut and the story clip cut |
 | `memory/` | Word for word copies of the project instructions and project memory, written during setup and kept current by Sync-Agent |
-| `starter-game-repo/` | Everything a new game repo starts with: `CLAUDE.md` (studio rules), `dot-claude/` (agent definitions and skills; becomes `.claude/`), issue forms and labels, the Rojo layout, `rokit.toml`, the check gate, starter modules (remotes, saves, analytics, restart notice), unit tests and the UI gate (`tools/cloudcheck`), and the check, automerge, labels, publish, restart, flags, upload and asset permission workflows |
+| `starter-game-repo/` | Everything a new game repo starts with: `CLAUDE.md` (studio rules), `dot-claude/` (agent definitions and skills; becomes `.claude/`), issue forms and labels, the Rojo layout, `rokit.toml`, the check gate, starter modules (remotes, saves, analytics, restart notice), unit tests and the UI gate (`tools/cloudcheck`), and the check, automerge, labels, publish, restart, flags, upload, asset permission, analytics, store page, store media, game pass, developer product, badge, run-luau and branch cleanup workflows |
 | `.github/ISSUE_TEMPLATE/` | A form for reporting a problem with this template |
 | `.github/labels.json` | The `template` label the problem form uses |
 | `CHOICES.md` | The choices made in this template, one line each |

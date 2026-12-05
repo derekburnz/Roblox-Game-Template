@@ -48,10 +48,13 @@ function LiveFlagService.Start()
 	end)
 	if not ok then
 		warn(`LiveFlagService: no DataStore ({store}); every switch stays at its default`)
+		ReplicatedStorage:SetAttribute(LiveFlags.READY_ATTRIBUTE, true) -- the defaults are final
 		return
 	end
 	while true do
 		refresh(store)
+		-- after the first try, whether it came back or failed, so waitReady never hangs a server
+		ReplicatedStorage:SetAttribute(LiveFlags.READY_ATTRIBUTE, true)
 		task.wait(LiveFlags.CHECK_SECONDS)
 	end
 end

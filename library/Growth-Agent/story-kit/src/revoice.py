@@ -1,6 +1,11 @@
 """Re-voice a finished story without re-rendering: same sentence timings, a new Kokoro voice.
 
-python3 revoice.py <workspace> <slug> [--voice am_eric] [--speed 1.3] [--replace "old words=new words"]
+python3 revoice.py <workspace> <slug> [--voice am_adam] [--pitch 4] [--wobble 0.08] [--speed 1.1]
+                    [--replace "old words=new words"]
+
+The defaults match kokoro_voice.py: am_adam raised 4 semitones with a light 5.5 Hz wobble, the narrator voice
+the first game's owner picked. --pitch keeps the timing; --wobble 0 turns the wobble off; the plain voice is
+--voice af_bella --pitch 0 --wobble 0.
 
 Each sentence is synthesized again, then time-fitted to its old slot in audio/sentences.json, so frames,
 sound cues and captions stay in sync. --replace swaps a phrase in the script on the way (for example when
@@ -34,8 +39,10 @@ def opt(name, default):
     return args[args.index(name) + 1] if name in args else default
 
 
-voice = opt("--voice", os.environ.get("KOKORO_VOICE", "am_eric"))
-speed = float(opt("--speed", 1.3))
+voice = opt("--voice", os.environ.get("KOKORO_VOICE", "am_adam"))
+pitch = float(opt("--pitch", 4.0))
+wobble = float(opt("--wobble", 0.08))
+speed = float(opt("--speed", 1.1))
 swaps = []
 for i, a in enumerate(args):
     if a == "--replace":
@@ -120,7 +127,14 @@ try:
     sf.write(full, out, SR)
     # A light polish, then match the old track's loudness so the mix needs no other change.
     tgt = lufs(os.path.join(bk, "voice.wav"))
-    ff("-i", full, "-af", "highpass=f=80,equalizer=f=4000:t=q:w=1:g=3,acompressor=threshold=-20dB:ratio=3:attack=10:release=200",
+    # The same voice effect as kokoro_voice.py: pitch up with the timing kept, then the wobble.
+    fx = ""
+    if pitch:
+        r = 2 ** (pitch / 12)
+        fx += f"asetrate={SR}*{r:.5f},aresample={SR},atempo={1 / r:.5f},"
+    if wobble:
+        fx += f"vibrato=f=5.5:d={wobble},"
+    ff("-i", full, "-af", fx + "highpass=f=80,equalizer=f=4000:t=q:w=1:g=3,acompressor=threshold=-20dB:ratio=3:attack=10:release=200",
        "-ar", str(SR), "-ac", "1", pol)
     g = tgt - lufs(pol)
     ff("-i", pol, "-af", f"volume={g:.2f}dB,alimiter=limit=0.95", "-ar", str(SR), "-ac", "1", os.path.join(ad, "voice.wav"))
@@ -143,5 +157,5 @@ json.dump(words, open(os.path.join(ad, "words.json"), "w"), indent=0)
 for s in sj:
     s["text"] = swap(s["text"])
 json.dump(sj, open(os.path.join(ad, "sentences.json"), "w"), indent=1)
-print(f"{slug}: {voice}, {len(sj)} sentences, fit factors {facs}, loudness {tgt:.1f} LUFS (gain {g:+.1f} dB), "
+print(f"{slug}: {voice} {pitch:+g} st wobble {wobble}, {len(sj)} sentences, fit factors {facs}, loudness {tgt:.1f} LUFS (gain {g:+.1f} dB), "
       f"first words {[w['word'] for w in words[:3]]}")

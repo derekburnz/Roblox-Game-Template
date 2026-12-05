@@ -1,0 +1,69 @@
+# Read the game's numbers from Roblox analytics (Open Cloud Analytics Query API, beta), so threads see where players
+# quit without Creator Hub: players per step of every funnel, players per day new and returning, session length,
+# day 1 and day 7 retention, the benchmark items, first-session lengths, the most logged custom events and the
+# audience by Platform, Country, AgeGroupV2 and Gender. Start it from the Actions tab (analytics > Run workflow) or
+# from a thread; the run summary holds the tables, the job log the same plus every raw answer. It also runs by itself
+# every morning for yesterday and the last 7 days. Read only.
+# Needs: a key with universe.analytics:read in ROBLOX_PUBLISH_KEY (or OWNER_KEY / ROBLOX_GROUP_KEY, see below) and the
+# variable ROBLOX_UNIVERSE_ID (docs/setup-guide.md step 8).
+#
+# Worked example: Actions > analytics > Run workflow, days 7, funnel empty. Open the run, read "Funnels" first (the
+# biggest "Lost since the step before" is the next fix), then "Players and sessions per day" for day 1 retention.
+name: analytics
+
+on:
+  workflow_dispatch:
+    inputs:
+      days:
+        description: "Whole UTC days back from today (today is left out; Roblox fills a day about a day late)"
+        required: false
+        default: "14"
+      funnel:
+        description: "Only this funnel (empty: every funnel)"
+        required: false
+        default: ""
+  # Minute 17 avoids the top of the hour, when GitHub delays scheduled runs.
+  schedule:
+    - cron: "17 10 * * *"
+
+permissions:
+  contents: read
+
+env:
+  GAME_DIR: games/GAME_SLUG
+  UNIVERSE_ID: ${{ vars.ROBLOX_UNIVERSE_ID }}
+
+jobs:
+  read:
+    name: Read the analytics
+    runs-on: ubuntu-latest
+    timeout-minutes: 20 # the script keeps to the API's 30 queries a minute, and the daily run reads twice
+    env:
+      # A group-owned game refuses a member's user key with 403 "User does not have permission to view the metrics".
+      # OWNER_KEY (a key made by the account that owns the group) wins, then a key made under the group.
+      ROBLOX_PUBLISH_KEY: ${{ secrets.OWNER_KEY || secrets.ROBLOX_GROUP_KEY || secrets.ROBLOX_PUBLISH_KEY }}
+      DAYS: ${{ inputs.days }}
+      FUNNEL: ${{ inputs.funnel }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          sparse-checkout: games/GAME_SLUG/tools/opencloud
+
+      - name: Check the key and the universe are set
+        run: |
+          if [ -z "$ROBLOX_PUBLISH_KEY" ] || [ -z "$UNIVERSE_ID" ]; then
+            echo "::error::Set a key secret and the variable ROBLOX_UNIVERSE_ID. Steps: docs/setup-guide.md step 8."
+            exit 1
+          fi
+
+      - name: Read the analytics
+        if: github.event_name != 'schedule'
+        run: bash "$GAME_DIR/tools/opencloud/analytics.sh" "$DAYS" "$FUNNEL"
+
+      - name: Read yesterday (daily run)
+        if: github.event_name == 'schedule'
+        run: bash "$GAME_DIR/tools/opencloud/analytics.sh" 1
+
+      - name: Read the last 7 days (daily run)
+        if: github.event_name == 'schedule'
+        run: bash "$GAME_DIR/tools/opencloud/analytics.sh" 7
