@@ -1,0 +1,10 @@
+[
+	{
+		"name": "2x Coins",
+		"id": null,
+		"config": "PassIds.doubleCoins",
+		"price": 99,
+		"regionalPricing": false,
+		"description": "Every coin you earn counts twice, for good."
+	}
+]

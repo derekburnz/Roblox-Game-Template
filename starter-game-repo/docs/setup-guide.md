@@ -55,7 +55,15 @@ Add more only when a workflow needs them:
 | universe-messaging-service | `universe-messaging-service:publish` | the in-game countdown before a restart (`restart-servers`, and `publish` when it restarts) |
 | assets | `asset:read`, `asset:write` | `upload-asset` (pictures and sounds) |
 | asset-permissions | `asset-permissions:write` | `asset-permissions` (share the game's pictures and sounds with the experience) |
-| universe.analytics | `universe.analytics:read` | reading analytics | Why so narrow: if a key leaks, it can do only what it was given.
+| universe.analytics | `universe.analytics:read` | `analytics` (the daily read). For a group-owned game the key must be made by the group's owner (secret `OWNER_KEY`) or under the group |
+| universe, universe.place | `universe:write`, `universe.place:write` | `store-page` (the game's name and description) |
+| legacy-universe, universe.thumbnail | `legacy-universe:manage`, `universe.thumbnail:read`, `universe.thumbnail:write` | `store-media` (icon, thumbnails, Home thumbnail tests) |
+| game-pass | `game-pass:read`, `game-pass:write` | `game-passes` |
+| developer-product | `developer-product:read`, `developer-product:write` | `dev-products` |
+| legacy-universe.badge | `legacy-universe.badge:manage-and-spend-robux` | `badges` (free badges only: every create sends a cost of 0) |
+| luau-execution-sessions | `luau-execution-sessions:write` | `run-luau` (Smoke.luau and AssetCheck.luau) |
+
+Why so narrow: if a key leaks, it can do only what it was given.
 
 4. **Accepted IP addresses**: `0.0.0.0/0`. Why: GitHub's runners have no fixed address.
 5. Set an expiry date if you like, then **Save and Generate Key** and copy it.

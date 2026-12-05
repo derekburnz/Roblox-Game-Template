@@ -1,0 +1,10 @@
+[
+	{
+		"name": "Coin Pack S",
+		"id": null,
+		"config": "ProductIds.coin_pack_s",
+		"price": 25,
+		"regionalPricing": false,
+		"description": "1,000 coins. Every item can also be earned by playing."
+	}
+]

@@ -1,0 +1,7 @@
+<Game Name>
+
+One line that says what the player does, in plain words.
+
+What is new in this update, in one line.
+
+No Robux needed: everything can be earned by playing.

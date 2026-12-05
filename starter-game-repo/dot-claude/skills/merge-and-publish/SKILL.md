@@ -71,6 +71,14 @@ The starter repo also ships:
 - `asset-permissions.yml`: `list` prints every `rbxassetid` the shipped code uses; `grant` gives the experience Use permission on each, so assets owned by a person keep working in a group-owned game. Run `grant` after new ids land.
 - `repo-labels.yml`: creates the labels in `.github/labels.json` whenever that file changes on main.
 
-The same pattern (a small script under `tools/opencloud/`, a manual workflow, the key from the secret, the narrowest permission) fits other jobs when the game needs them: reading analytics, creating game passes and developer products, or setting the store page text. Add each as its own pull request and add its permission to the key in Creator Hub. Remember that Actions logs on a public repo are public: never print a key, a player name or a user id.
+- `analytics.yml`: the daily read (funnels, players and day 1 retention, benchmark items, first sessions, custom events, audience). Runs every morning by itself and on demand. Worked example: run it with `days` 7, read the biggest "Lost since the step before" in the funnel tables, and lead the write-up with new players' day 1 retention.
+- `store-page.yml`: `show` reads the game's name and description; `set` writes them from `tools/opencloud/store-page.txt` on main, so the text is reviewed in a PR first.
+- `store-media.yml`: the icon, the gallery thumbnails and the Home thumbnail test. The English gallery itself is changed in Creator Hub (Roblox has no key route for the source language).
+- `game-passes.yml` and `dev-products.yml`: create what is missing from `passes.json` or `products.json` (off sale until the code that grants it is merged), print the Config lines for the ids, and change a price or sale state. Passes cannot be deleted, so name and describe each as final first.
+- `badges.yml`: list badges, create free ones from `badges.txt` (every create sends a cost of 0, so it can never spend Robux), or turn old ones off.
+- `run-luau.yml`: runs a read-only Luau file from `tools/opencloud/` inside a real Roblox server for a place version. `Smoke.luau` requires every module; `AssetCheck.luau` says whether fresh uploads load yet (still in moderation fails).
+- `branch-cleanup.yml`: deletes branches whose pull request merged. `dry_run` is on by default.
+
+Each one's key permission is in `docs/setup-guide.md` step 8. Add a new job the same way (a small script under `tools/opencloud/`, a manual workflow, the key from the secret, the narrowest permission) as its own pull request. Remember that Actions logs on a public repo are public: never print a key, a player name or a user id.
 
 After any upload, check the asset is owned by the game's owner (the group, when a group owns the game) and that it draws in the live game. A user-owned asset in a group-owned game fails silently.
