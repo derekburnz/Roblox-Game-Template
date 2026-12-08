@@ -1,0 +1,85 @@
+# Flags an issue that may be worked twice: two threads holding a claim on the whole issue, or more than
+# one open pull request that says it closes it. It adds the `double-claim` label and one comment that says why, and
+# takes the label off again once the clash is gone. It never fails for a clash: the run stays green, so nobody gets
+# a red-run email for it. The reading is done by games/GAME_SLUG/tools/claim.sh --check --apply, the same script
+# threads claim with (rule 15), always the copy on main.
+#
+# Once a day it also looks for claims that went quiet: a claimed issue with no open pull request and
+# nothing new for a day gets one comment asking the holder to say they are still on it or to let it go
+# (claim.sh --quiet --apply). It only comments. It never takes a claim away, and it leaves `needs-owner` issues alone.
+name: claims
+
+on:
+  issue_comment:
+    types: [created, deleted]
+  issues:
+    types: [labeled, unlabeled, reopened]
+  pull_request:
+    types: [opened, edited, reopened, ready_for_review, closed]
+  schedule:
+    - cron: "41 13 * * *" # 13:41 UTC, the morning in the Americas, once a day
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+  pull-requests: read
+
+# One at a time; a run that waits sees everything the earlier events changed, so newer ones replace it.
+concurrency:
+  group: claims
+  cancel-in-progress: false
+
+jobs:
+  check:
+    name: Two claims or two closing pull requests on one issue
+    # its own label and comment come back as events: those runs have nothing new to read
+    if: >-
+      !(github.event_name == 'issues' && github.event.label.name == 'double-claim') &&
+      !(github.event_name == 'issue_comment' && contains(github.event.comment.body, '<!-- double-claim -->')) &&
+      !(github.event_name == 'issue_comment' && contains(github.event.comment.body, '<!-- quiet-claim -->'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: main
+          sparse-checkout: games/GAME_SLUG/tools
+      - name: Check every open issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CLAIM_REPO: ${{ github.repository }}
+        run: |
+          bash games/GAME_SLUG/tools/claim.sh --check --apply | tee "$RUNNER_TEMP/claims.txt"
+          {
+            echo "### Claims"
+            echo
+            echo '```'
+            cat "$RUNNER_TEMP/claims.txt"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  quiet:
+    name: Claims that went quiet for a day
+    # the daily run, or by hand from Actions > claims > Run workflow
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: main
+          sparse-checkout: games/GAME_SLUG/tools
+      - name: One comment on each quiet claim
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CLAIM_REPO: ${{ github.repository }}
+        run: |
+          bash games/GAME_SLUG/tools/claim.sh --quiet --apply | tee "$RUNNER_TEMP/quiet.txt"
+          {
+            echo "### Quiet claims"
+            echo
+            echo '```'
+            cat "$RUNNER_TEMP/quiet.txt"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"

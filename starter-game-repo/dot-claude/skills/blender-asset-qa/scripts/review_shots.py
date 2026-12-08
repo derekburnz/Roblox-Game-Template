@@ -57,7 +57,8 @@ def run(objects=None, out="", views=None, mode="solid", res=512, **_):
         r.resolution_x = r.resolution_y = res
         r.resolution_percentage = 100
         r.film_transparent = False
-        r.image_settings.media_type = "IMAGE"
+        if hasattr(r.image_settings, "media_type"):  # 5.x only; 4.2 needs file_format alone
+            r.image_settings.media_type = "IMAGE"
         r.image_settings.file_format = "PNG"
         sh.light = "STUDIO"
         sh.show_cavity = mode in ("solid", "wire")
@@ -105,9 +106,11 @@ def run(objects=None, out="", views=None, mode="solid", res=512, **_):
             im.pixels.foreach_get(a)
             imgs.append(a.reshape(res, res, 4))
             bpy.data.images.remove(im)
-        cols = 2 if len(imgs) <= 4 else 3
-        rows = math.ceil(len(imgs) / cols)
-        sheet = np.ones((rows * res, cols * res, 4), dtype=np.float32)
+        n = len(imgs)
+        cols = n if n <= 3 else 2 if n == 4 else 3  # 1-3 views in one row: no empty cells
+        rows = math.ceil(n / cols)
+        sheet = np.empty((rows * res, cols * res, 4), dtype=np.float32)
+        sheet[:] = imgs[0][0, 0]  # unused cells take the render background, not white
         for i, a in enumerate(imgs):
             rr, cc = rows - 1 - i // cols, i % cols  # pixel rows are bottom-up
             sheet[rr * res:(rr + 1) * res, cc * res:(cc + 1) * res] = a
