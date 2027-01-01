@@ -31,9 +31,11 @@ if [ ! -f "$PLACE_FILE" ]; then
 	rojo build default.project.json -o "$PLACE_FILE"
 fi
 
-# Roblox answers 5xx, or 409 "Server is busy", now and then, so those and 429 get three more tries over about
-# two and a half minutes. A retry after one that went through anyway only adds a version with the same file.
-for wait in 20 40 80 0; do
+# Roblox answers 5xx, or 409 "Server is busy", now and then, so those and 429 get six more tries over about
+# fifteen minutes. A 409 that lasts means the place is open in Roblox Studio (the first game lost three publishes in
+# one afternoon to that): the last lines say so. A retry after one that went through anyway only adds a version with
+# the same file.
+for wait in 20 40 80 160 300 300 0; do
 	response=$(curl -sS -w '\n%{http_code}' -X POST \
 		"https://apis.roblox.com/universes/v1/$UNIVERSE_ID/places/$PLACE_ID/versions?versionType=$VERSION_TYPE" \
 		-H "x-api-key: $ROBLOX_PUBLISH_KEY" \
@@ -54,6 +56,7 @@ if [ "$status" != 200 ]; then
 	echo "Open Cloud answered HTTP $status: $body" >&2
 	case "$status" in
 	401 | 403) echo "The key needs universe-places Write on universe $UNIVERSE_ID, and its IP list must allow 0.0.0.0/0 for GitHub runners." >&2 ;;
+	409) echo "Still busy after fifteen minutes. This happens while the place is open in Roblox Studio: close Studio on this place, then run the publish again." >&2 ;;
 	429) echo "Rate limited; run it again in a minute." >&2 ;;
 	esac
 	exit 1
