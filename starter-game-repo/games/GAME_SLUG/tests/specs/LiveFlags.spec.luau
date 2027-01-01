@@ -2,7 +2,8 @@
 return function()
 	local LiveFlags = require(game:GetService("ReplicatedStorage").Shared.LiveFlags)
 	-- WaitForChild and not a dotted path: the type checker's tree does not know the switch folder
-	local switchFolder = game:GetService("ReplicatedStorage"):WaitForChild("Shared"):WaitForChild("LiveFlagSwitches")
+	local switchFolder =
+		game:GetService("ReplicatedStorage"):WaitForChild("Shared"):WaitForChild("LiveFlagSwitches")
 
 	describe("LiveFlags.resolve", function()
 		it("keeps an unknown or on-by-default switch on unless the store says false", function()
@@ -41,12 +42,15 @@ return function()
 			end
 		end)
 
-		it("names every switch in letters and digits only, so none can be the one entry's name", function()
-			for _, key in LiveFlags.KEYS do
-				expect(string.match(key, "^[A-Za-z0-9]+$") ~= nil).to.equal(true)
-				expect(key ~= LiveFlags.ALL_ENTRY).to.equal(true)
+		it(
+			"names every switch in letters and digits only, so none can be the one entry's name",
+			function()
+				for _, key in LiveFlags.KEYS do
+					expect(string.match(key, "^[A-Za-z0-9]+$") ~= nil).to.equal(true)
+					expect(key ~= LiveFlags.ALL_ENTRY).to.equal(true)
+				end
 			end
-		end)
+		)
 
 		it("lists every off-by-default key in KEYS", function()
 			for key in LiveFlags.OFF_BY_DEFAULT do
