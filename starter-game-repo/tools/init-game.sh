@@ -9,9 +9,10 @@
 #   Game Name    the name players see (a working title is fine; change it later in the docs)
 #   owner/repo   the GitHub repo this game lives in
 #
-# It renames games/GAME_SLUG, moves dot-claude/ to .claude/ and replaces the placeholder tokens in every text file. Third-party skill
-# folders hold none of the tokens, so they are left exactly as shipped. Safe to read before running:
-# it only renames one folder and edits text inside this repo.
+# It renames games/GAME_SLUG, moves dot-claude/ to .claude/ and replaces the placeholder tokens in every text file.
+# Third-party skill folders hold none of the tokens, so they are left exactly as shipped. Safe to read before
+# running: it only renames two folders and edits text inside this repo. The fill-in marks it leaves (the word FILL in angle brackets) are the
+# owner's answers and the ids; library/_tools/walk.py lists them.
 set -euo pipefail
 
 SLUG=${1:?game slug, for example sky-farm}
@@ -42,5 +43,18 @@ grep -rIlE 'GAME_SLUG|GAME_PREFIX|<game-slug>|<GamePrefix>|<Game Name>|<owner>/<
 		-e "s|<owner>/<game-repo>|$R|g" "$file"
 done
 
+# Pages in library/ that name a file under dot-claude/ by its path now name it under .claude/.
+if [ -d .claude ] && [ -d library ]; then
+	grep -rIl --include='*.md' -F '`dot-claude/' library | while IFS= read -r file; do
+		sed -i -e 's|`dot-claude/|`.claude/|g' "$file"
+	done
+fi
+
 echo "Done: games/$SLUG, prefix $PREFIX, name \"$NAME\", repo $REPO."
-echo "Next: cd games/$SLUG && ./check.sh, then commit. You may delete tools/init-game.sh."
+# What is still to fill in: the owner's answers, the ids and the models (library/coordinator/new-project.md).
+PY=$(command -v python3 || command -v python || true)
+if [ -n "$PY" ] && [ -f library/_tools/walk.py ]; then
+	left=$("$PY" -I library/_tools/walk.py 2>/dev/null | grep -c 'not filled yet' || true)
+	echo "Fill-in marks left: $left. List them with: python3 -I library/_tools/walk.py"
+fi
+echo "Next: commit, then bash games/$SLUG/tools/prepush.sh runs every check. You may delete tools/init-game.sh."

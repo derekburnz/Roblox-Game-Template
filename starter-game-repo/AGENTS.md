@@ -14,7 +14,7 @@ Then, when you need them:
 - **Before you open a PR,** run the checks for your area: `python3 -I library/_tools/vault.py checks <area>`. Name a second area when your change touches its files. Do not open all of `library/vault/checks.md`. A miss is CHANGES NEEDED.
 - **Before you write a script, check or workflow,** look in `library/_shared/tools.md` and use or extend what is there.
 - **To find a feature's files,** read `library/_shared/code-map.md`. The issue's Files field comes from it.
-- **To find whose folder something is,** read `library/_shared/folders.md`.
+- **Whose folder something is:** `library/_shared/folders.md`.
 - **When no skill of ours fits,** use skill `find-skills`. It never installs: finish with what we have and name the find in your end report.
 
 ## Skills

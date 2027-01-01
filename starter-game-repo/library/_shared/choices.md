@@ -5,7 +5,7 @@ What is set up this way on purpose, one line each, so a reader does not "fix" it
 ## Where this came from
 - This repo began from the Roblox-Game-Template starter, which is the way one shipped Roblox game ended up working after two months of daily changes. What that game learned the hard way is in `library/_shared/lessons.md`.
 - The library layout (a short `CLAUDE.md`, a router `AGENTS.md`, one `CONTEXT.md` per area, a vault of preferences and recurring checks, scripts that check the pages) is built on [FileDriven-Architecture](https://github.com/derekburnz/FileDriven-Architecture), taken 2027-01-01. Its `METHOD.md` says why each part exists and its `ADOPT.md` how to bring the method to a project that is not a Roblox game. The files here are a copy, so this repo works with no network and no link back.
-- The scripts in `library/_tools/` are that kit's own (MIT, same owner), copied whole. Two carry a small patch for this layout: `tools.py` also looks in `.github/scripts`, the game's `tools/` folder and the hooks folder, and `skills.py` reads `dot-claude/skills` while the starter is still a template. Take a newer kit by copying its files again and putting those two patches back.
+- The scripts in `library/_tools/` are that kit's own (MIT, same owner), copied whole. Two carry a small patch for this layout: `tools.py` also looks in `.github/scripts`, the game's `tools/` folder and the hooks folder, and both read the skills and hooks from the template's own folder before setup has moved them into `.claude/`. Take a newer kit by copying its files again and putting those two patches back.
 
 ## Repo and tools
 - One game, `games/<game-slug>/`, synced by Rojo. Code lives in files; Studio holds the world only.
@@ -16,7 +16,7 @@ What is set up this way on purpose, one line each, so a reader does not "fix" it
 - Videos and files over 2 MB are not in git (`library/_shared/media.md`).
 - The repo root holds `CLAUDE.md`, `AGENTS.md`, `README.md` and `LICENSE` only, and the top of `library/` holds `CLAUDE.md` and folders only. A new page goes in the folder for its subject.
 - The person who owns the game is called "the owner" in every file; their name is in `library/_shared/owner.md` only.
-- Fill-in marks are plain text: `<FILL: what goes here>` for a value the coordinator fills once at setup (`library/_tools/walk.py` fails while one is left), `<angle brackets>` for a value that differs per use.
+- Fill-in marks are plain text: the word FILL and a colon inside angle brackets, followed by what goes there, for a value the coordinator fills once at setup (`library/_tools/walk.py` fails while one is left); plain `<angle brackets>` for a value that differs per use.
 
 ## Code
 - Small starter modules, not a framework: `NetService` (remotes, rate limits), `Guard` (argument checks), `DataService` on a vendored ProfileStore (session-locked saves), `SaveSchema` (save shape and migrations), `Telemetry` with `TelemetryRules` (analytics, 3 custom fields at most) and `RestartNoticeService` (the in-game restart countdown).

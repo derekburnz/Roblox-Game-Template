@@ -1,6 +1,6 @@
 # Setup guide
 
-One-time setup for the owner's PC, GitHub and Roblox. Steps 1 to 6 get a PC ready to build and test. Steps 7 to 10 let GitHub publish the game. Each step says why it exists. Ask Claude to walk you through any step; it explains Roblox terms the first time they come up.
+One-time setup for the owner's PC, GitHub and Roblox. Steps 1 to 6 get a PC ready to build and test. Steps 7 to 11 let GitHub publish the game. Each step says why it exists. Ask Claude to walk you through any step; it explains Roblox terms the first time they come up.
 
 ## 1. Accounts
 - A **GitHub** account that owns this repo.
@@ -16,10 +16,12 @@ Rokit installs the exact tool versions pinned in `rokit.toml`, so your PC and CI
 2. In the repo root run `rokit install`.
 3. Check: `rojo --version`, `stylua --version`, `selene --version` and `luau-lsp --version` each print a version.
 
-## 4. Roblox Studio and the dev place
-1. In Creator Hub (create.roblox.com) create the experience. Note its **universe id** and its start **place id**. Both are in the page URL. They are not secret.
-2. Keep a separate dev copy of the place for agents and tests. Why: agents never work in the published place (CLAUDE.md rule 1).
-3. In the dev place turn on Game Settings > Security > "Enable Studio Access to API Services" if you want saves and switches to work in Studio. Studio uses its own store names, so tests never touch live data.
+## 4. Two experiences: live and dev
+An experience is the published game; a place is one world file inside it. This setup uses two experiences, so nothing reaches players before it was seen on real servers.
+1. In Creator Hub (create.roblox.com) create the **live** experience, the one players will find. Note its **universe id** and its start **place id**. Both are in the page URL. They are not secret.
+2. Create a second, private experience named "<Game Name> Dev", with the same owner. Note its ids too. Why: every merge publishes here by itself, and agents never work in the live place (CLAUDE.md rules 1 and 17). Saves and switches in dev are its own, so tests never touch live data.
+3. In the dev experience turn on Game Settings > Security > "Enable Studio Access to API Services", so saves and switches work in a Studio playtest. Studio reads its own switch store, so a playtest never flips a switch for dev's players.
+4. Give the four ids to the coordinator: they go in `library/_shared/ids-and-secrets.md` and in the repo variables of step 8.
 
 ## 5. Rojo (files to Studio)
 Rojo copies the files under `games/<game-slug>/src` into Studio's tree as you save them.
@@ -70,10 +72,12 @@ Why so narrow: if a key leaks, it can do only what it was given.
 6. GitHub > this repo > **Settings** > **Secrets and variables** > **Actions**:
    - **Secrets** tab, New repository secret: `ROBLOX_PUBLISH_KEY` = the key.
    - Optional second secret `ROBLOX_GROUP_KEY`: a key created under the group with only `asset:read`, `asset:write` and `asset-permissions:write`, for group-owned uploads. Keep it separate so the publish key cannot upload and the upload key cannot publish.
-   - **Variables** tab: `ROBLOX_UNIVERSE_ID` and `ROBLOX_PLACE_ID` (the ids from step 4).
+   - **Variables** tab: `ROBLOX_UNIVERSE_ID` and `ROBLOX_PLACE_ID` (the live ids from step 4), and `ROBLOX_DEV_UNIVERSE_ID` and `ROBLOX_DEV_PLACE_ID` (the dev ids). The key of step 3 needs access to both experiences. A dev run with the dev ids unset fails; it never falls back to live.
    - **Variables** tab, for uploads: `ROBLOX_GROUP_ID` when a group owns the game (uploads are then owned by the group, and `ROBLOX_GROUP_KEY` must be a key created under the group), otherwise `ROBLOX_OWNER_USER_ID`, the owner's Roblox user id. An upload owned by a person does not load in a group-owned game until `asset-permissions` shares it.
-   - **Variables** tab: `AUTO_PUBLISH` = `true` once you want every merge to main to publish itself. Leave `AUTO_RESTART` unset: set to `true` it restarts servers after every automatic publish, which disconnects players.
-7. Try it: Actions > **publish** > Run workflow with `Saved`. A green run adds a version to the place history without going live.
+   - **Variables** tab: `AUTO_PUBLISH` = `true` once you want every merge to main to publish itself to dev. Leave `AUTO_RESTART` unset: set to `true` it restarts servers after every automatic publish, which disconnects players.
+   - Every name, with what it does: `library/_shared/ids-and-secrets.md`.
+7. Try it: Actions > **publish** > Run workflow with target `dev` and `Saved`. A green run adds a version to the dev place's history.
+8. Live is a separate, deliberate run: target `live`, the full commit that was checked on dev, and the owner's own words in `owner_go_ahead`. A live run with that box empty stops before it does anything.
 
 A 401 or 403 in a workflow means the key lacks a permission or its IP list blocks GitHub. Fix the key in Creator Hub; never paste a key into a workflow file.
 
@@ -83,7 +87,10 @@ A 401 or 403 in a workflow means the key lacks a permission or its IP list block
 3. Do not require branches to be up to date unless merges are rare: with many pull requests a day each one would re-run forever.
 
 ## 10. Labels and forms
-The labels in `.github/labels.json` are created by the `repo-labels` workflow: it runs by itself whenever that file changes on main, or from Actions > **repo-labels** > Run workflow. The Task and Claim work forms in `.github/ISSUE_TEMPLATE/` appear under Issues > New issue.
+The labels in `.github/labels.json` are created by the `repo-labels` workflow: it runs by itself whenever that file changes on main, or from Actions > **repo-labels** > Run workflow. The Task, Bug, Research and Claim work forms in `.github/ISSUE_TEMPLATE/` appear under Issues > New issue; blank issues are off, and the form's Area becomes the label by itself.
+
+## 11. Pictures need a line before upload
+`upload-asset` refuses a picture whose sha256 is not in `.github/upload-allow.txt`. Review-QA looks at each picture first (`library/areas/review-qa/image-gate.md`) and adds the line in a small pull request that merges itself. Why: Roblox's filter judges shapes, not intent, and a misread upload is held against the account that uploaded it.
 
 ## Troubleshooting
 - **Studio says "Failed to fetch place info":** log out of Studio, close every Studio window and sign in again.

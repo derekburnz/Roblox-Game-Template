@@ -1,0 +1,36 @@
+# A problem with the setup itself, not with the game: a rule, guide, skill, script or workflow that is wrong, unclear
+# or missing. A fix that would help every game also goes back to the template as an issue there.
+name: Problem with the team setup
+description: Something in the library, the skills or the tooling is wrong, unclear or missing
+title: "Template: "
+labels: [template]
+body:
+  - type: dropdown
+    id: where
+    attributes:
+      label: Where is the problem
+      options:
+        - CLAUDE.md, AGENTS.md or the setup steps
+        - library/_shared (rules, lists, owner page)
+        - An area guide (library/areas) or the coordinator guide
+        - The vault (preferences, checks)
+        - A skill or a helper role (.claude)
+        - A workflow, script or check
+    validations:
+      required: true
+  - type: input
+    id: file
+    attributes:
+      label: File
+      description: The path, if you know it.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened and what you expected
+      description: Do not paste keys, passwords, player names or private numbers.
+    validations:
+      required: true
+  - type: textarea
+    id: fix
+    attributes:
+      label: Suggested fix (optional)

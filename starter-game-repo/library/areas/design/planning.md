@@ -12,7 +12,7 @@ Why the strongest model here: choosing the game decides everything after it, and
 
 ## 3. Read first
 1. `library/_shared/owner.md` (how to talk to the owner and the game rules that bound every idea).
-2. The `gdd-onepager` and `monetization-policy` skills (in `starter-game-repo/dot-claude/skills/` of this repo until the game repo exists).
+2. The `gdd-onepager` and `monetization-policy` skills.
 3. `library/areas/growth/playbooks/home-recommendations.md`: how Roblox decides which games get shown. An idea is only as good as its first minute.
 4. `Idea-Research/Idea Research.md` beside this file.
 

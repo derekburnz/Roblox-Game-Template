@@ -1,6 +1,6 @@
 # The owner: how they work
 
-The person who owns the game. The coordinator fills each `<FILL: ...>` mark at setup and keeps this page current. Dated calls the owner makes later go in the vault (`library/vault/preferences/`), each on the page for its subject; this page is the lasting part.
+The person who owns the game. The coordinator fills each fill-in mark at setup and keeps this page current. Dated calls the owner makes later go in the vault (`library/vault/preferences/`), each on the page for its subject; this page is the lasting part.
 
 ## Asked once at setup
 - Name and GitHub login: <FILL: the owner's name>, `<FILL: their GitHub login>`.

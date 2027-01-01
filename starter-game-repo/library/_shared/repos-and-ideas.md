@@ -76,7 +76,7 @@ The starter ships the ones in `library/areas/growth/playbooks/`. Left out, each 
 
 ## Ideas not built yet
 
-- One command that makes the game repo from the template, fills the names and opens the first issues, so setup is a single run.
+- Setup that also opens the first issues. The template's `tools/make-game.sh` already makes the game repo and fills the names in one run; filing the milestone's issues from the design page is still done by the coordinator.
 - A weekly read of how many issues were reopened, as the measure of whether checks hold.
 - The gate scenes as the store page's screenshots: the same scenes, rendered in the real engine.
 - A second game sharing one library: the skills, vault and tools in one repo, each game's code in its own. Until then, one repo per game (`choices.md`).

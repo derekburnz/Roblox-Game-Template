@@ -1,121 +1,92 @@
-# Roblox game starter for a Claude agent team
+# Roblox game template for a Claude project
 
-This repo is a starting point for making a Roblox game with a small team of Claude agents. It holds no game. It holds the working setup: the agent roles, the skills they read, the review and publish pipeline, the rules that protect players and the owner, and playbooks for growth and video.
+A starting point for making a Roblox game with Claude doing the work and one person deciding. It holds no game. It holds the working setup one shipped game ended up with after two months of daily changes: the rules, the guides each kind of work reads, the checks, the skills, and the workflows that publish to Roblox.
 
-Each new game gets its own copy of this repo. That copy becomes the game's private **library**: the place its agents keep their files and a copy of project memory. The game's code lives in a second repo that setup creates from `starter-game-repo/`.
+Each new game gets its own repo, made from `starter-game-repo/`. Code, assets, rules and guides live together in that one repo.
 
-## For the person
+## Start a game
 
-### What you need first
-- A **GitHub** account.
+### What you need
+- A **GitHub** account, and a new empty repo for the game.
 - **Roblox Studio** on a Windows or Mac PC, and a Roblox account.
-- A **Claude plan with projects**, with Remote Control into your PC for Studio work.
+- A **Claude plan with projects**. Remote Control into your PC is needed only when something must be seen in Studio.
 
-You do not need a game idea. If you have none, setup starts with a Planning agent that helps you find one.
+You do not need a game idea. Without one, the first thread helps you find one.
 
-### How to start
-1. On GitHub, press **Use this template** on this repo (or copy it) to make a private repo for your game, for example `my-game-library`.
-2. Create a Claude project and attach that repo.
-3. In the project chat, type **setup**.
+### What you do
+1. Create a Claude project and attach this repo and your empty game repo.
+2. In the project chat, type **setup**.
 
-Claude asks a few questions in one message, then sets everything up and tells you what is done and what waits on you. It explains Roblox terms the first time they come up.
-
-### What you will be asked to do yourself
-Things only you can do: create the game repo on GitHub, create the Roblox experience, make the Open Cloud key and paste it into GitHub, and say yes before any thread is started. Claude gives you the exact clicks. Claude never types a password or a code.
+Claude asks a few questions in one message, makes the game repo and tells you what waits on you. Only you can do these: create the two Roblox experiences (live and dev), make the Open Cloud key and paste it into GitHub, and turn on the required checks. `docs/setup-guide.md` in the game repo has the exact clicks.
 
 ## For Claude, when the person types "setup"
 
-You are the coordinator of a new project. Follow these steps in order. Do not start any thread until step 7, and only with the owner's OK. Keep every message to the owner short and lead with the answer.
+You are the coordinator of a new project. Keep every message to the owner short and lead with the answer.
 
-**1. Read.** `library/Setup/` in this order: `1-coordinator-guide.md`, `2-threads-and-models.md`, `3-working-rules.md`, `4-library-and-sync.md`, `5-secrets-and-ids.md`, `owner-preferences.md`, `scheduled-tasks.md`. Then `library/Coordinator/Coordinator.md`.
+1. **Ask, all in one message:** their first name and GitHub login; a game idea and working name, or none; their time zone; whether a Roblox group or their own account owns the game (a group is recommended); which Claude plan they are on; and how hands-off they want to be: may Claude act without asking, and may it push to live without asking, or do those wait for their yes?
+2. **Make the game repo.** In a clone of this repo run
+   `tools/make-game.sh <clone of the empty game repo> <game-slug> <GamePrefix> "<Game Name>" <owner>/<game-repo>`.
+   It copies `starter-game-repo/` there and fills in the names. Commit and push to `main`. The `repo-labels` workflow creates the labels on that first push.
+3. **Finish setup in the game repo.** Follow `library/coordinator/new-project.md` there, section "First setup": fill the marks from the owner's answers, confirm the starter preferences, paste the project instructions, start the two lasting threads.
+4. **Walk the owner through** `docs/setup-guide.md`. Leave the repo variable `AUTO_PUBLISH` unset until the first build is worth publishing.
+5. **Start work.** With no game idea: one `design` thread on `library/areas/design/planning.md`. With one: the one-page design first, then the first issues from its milestone plan.
 
-**2. Ask the setup questions, all in one message.**
-1. Your name and GitHub login.
-2. Do you have a game idea? If yes: one sentence and a working name. If no, say so: that is fine.
-3. What time zone are you in? (Default ET.)
-4. What is your PC's name, and which folder should the game live in? (For Remote Control. This can wait until Studio is needed.)
-5. Will a Roblox group own the game, or your own account? (A group is recommended. This can wait until the game repo step.)
-6. Which Claude plan are you on? (It decides which models and how many threads; see `2-threads-and-models.md`.)
-7. Here are the default working preferences [paste the numbered list from `owner-preferences.md`]. Keep them all, or change any?
+From then on the coordinator's guide is `library/coordinator/CONTEXT.md` in the game repo.
 
-**3. Project instructions.** Fill the brackets in `library/Setup/0-project-instructions.txt` with the answers and any changed preferences. Save it as the project's instructions, or ask the owner to paste it if you cannot. Write the filled text to `memory/project-instructions.md` in this repo.
+## How the work moves
 
-**4. Project memory.** Fill `library/Setup/memory-seed/MEMORY.md` and save it to project memory as `MEMORY.md`. Write the same text to `memory/project-memory.md` in this repo. Never put a secret in either.
+This is the way of working the first game ended up with. Each line is a rule in the starter, and `library/_shared/lessons.md` says what happened before it was one.
 
-**5. Shared folder.** Copy each `library/<Thread>/` folder to the project's shared files as `<Thread>/`, helper folders included. Scheduled prompts and hand-offs use those paths.
+1. **Every ask becomes a GitHub issue** from a form, with an area label. One issue is one short thread, one feature and one pull request.
+2. **A thread reads little.** `CLAUDE.md` (the rules), `AGENTS.md` (which guide to open), one area guide, and the owner's preference pages for that area.
+3. **It claims the issue with a script,** builds on its branch, and runs one pre-push script that runs every check a pull request will meet.
+4. **Another thread reviews it.** One lasting Review-QA thread reads every pull request and arms auto-merge. Documents-only pull requests merge themselves.
+5. **A merge publishes to a dev experience,** never to live. New features ship behind a switch that is off; in dev it turns on by itself.
+6. **Live gets a batch once it is checked on dev.** Whether that needs the owner's yes each time is the owner's choice at setup. Servers are never restarted without the owner's own words.
+7. **An issue closes when its fix is merged and seen working,** not at merge.
+8. **Mistakes that repeat become checks.** A script first, a check line second, a sentence in a guide last. The owner's corrections are kept word for word in a vault of preference pages.
+9. **Nobody waits.** A blocked thread parks the step, takes the next one and says so. The owner reads only the coordinator's chat.
 
-**6. Branch on the idea.**
+## What is in the starter
 
-- **No game idea yet:** with the owner's OK, start **Planning-Agent** only (Fable 5.2 high) with the brief in `2-threads-and-models.md`. It reads `library/Planning-Agent/Planning Agent.md` and uses the skills under `starter-game-repo/dot-claude/skills/` in this repo, since no game repo exists yet. Relay its questions and proposals to the owner. Go no further until the owner agrees a one-page design. Then stop Planning-Agent and continue below with the game's name.
-- **There is an idea:** if it is one sentence and not yet a one-page design, still run Planning-Agent for one short session (its steps 3 to 5) to write the design and the first milestone plan. If the owner already has a written design, use it.
-
-**7. The game repo.** Only once there is an agreed one-page design.
-1. Ask the owner to create an empty GitHub repo for the game and attach it to the project. Public gives free Actions minutes; private keeps everything unseen. Either works. If public, nothing private ever goes in it.
-2. Copy everything inside `starter-game-repo/` into the new repo's root.
-3. In the new repo run `tools/init-game.sh <game-slug> <GamePrefix> "<Game Name>" <owner>/<game-repo>`. It names the game folder, moves `dot-claude/` to `.claude/` and fills the game's name into every file.
-4. Put the agreed design at `docs/design/<game-slug>/gdd.md`. Commit and push to `main`.
-5. The `repo-labels` workflow creates the labels in `.github/labels.json` on that first push; if it did not run, start it from Actions.
-6. Walk the owner through `docs/setup-guide.md` steps 8 and 9: the Open Cloud key and repo variables, then the required check and auto-merge. Leave `AUTO_PUBLISH` unset until the first build is worth publishing. Leave `AUTO_RESTART` unset.
-7. Open the first issues from the milestone plan (Task form, one area label each).
-8. Update the project instructions and memory with the repo names and the Roblox ids.
-
-**8. Threads.** Propose the day-one set (Gameplay-Engineer, Design-Agent, Review-QA-Agent) and start only what the owner OKs, with the exact names and models from the roster below and the brief in `2-threads-and-models.md`. Each thread reads its own `library/<Thread>/<Thread Name>.md` first, then `library/Setup/3-working-rules.md`. Add Motion-FX-Agent, Model-Agent and Growth-Agent when their work exists.
-
-**9. Scheduled tasks.** Create the coordinator idle check from `library/Setup/scheduled-tasks.md` once issues are open. Add others only when their job exists.
-
-**10. Studio.** When the first Studio check is needed, start Sync-Agent with the owner's OK and have it open Remote Control into the owner's PC, using the PC name and folder from step 2. The toolchain steps are in the game repo's `docs/setup-guide.md` steps 1 to 6.
-
-**11. Tell the owner,** in one short message: what is set up, which threads are running, and the list of things that wait on them, each with its exact next click.
-
-After setup, your daily routine is `library/Coordinator/Coordinator.md`.
-
-## For later
-
-### The roster
-| Agent | Model and effort | Job | Runs | Helper agents in its folder |
-|---|---|---|---|---|
-| Coordinator | Opus 5.5 medium | Runs the project chat, turns asks into issues, routes work, keeps threads moving and runs the idle check | always | none |
-| Planning-Agent | Fable 5.2 high, only while planning | Helps a person with no game idea find one, then writes the one-page design and the first milestone plan | until the design is agreed | Idea-Research |
-| Design-Agent | Opus 5.5 medium (Fable 5.2 for hard calls) | Specs, economy, tutorial, UI looks and the decisions log | always | Tutorial-Agent |
-| Gameplay-Engineer | Opus 5.5 high | All Luau code, UI wiring, CI, and the publish and switch workflows | always | UI-Engineer, Tools-Agent |
-| Review-QA-Agent | Opus 5.5 medium | Reviews every PR at its head, arms auto-merge, writes test plans and runs playtests | always for review, QA on demand | Review-Agent, QA-Planner, Device-Tester |
-| Motion-FX-Agent | Opus 5.5 medium | Effects, animation, sound and the video tools | when polish work exists | VFX-Agent, Animation-Engineer, Sound-Agent |
-| Model-Agent | Opus 5.5 high | Blender models, areas, icons and store pictures | on demand, in bursts | none |
-| Growth-Agent | Sonnet 5.5 (Opus 5.5 for big reads) | Stats, funnels, benchmarks, store copy, icon tests and the social video plan | scheduled reads or on demand | Research-Agent, Monetization-Agent, Social-Video-Agent |
-| Sync-Agent | Sonnet 5.5 | Studio on the owner's PC through Remote Control, plus library and memory sync | on demand | none |
-
-The rule of thumb for models: Fable for design, architecture and hard bugs; Opus for building; Sonnet or Haiku for chores. What to downgrade first on a smaller plan is in `library/Setup/2-threads-and-models.md`. A helper agent is a mode of its parent thread with its own short starting file, not a separate thread.
-
-### How the work moves
-1. Every ask becomes a GitHub issue with an area label. A thread claims it before starting.
-2. One feature per branch and pull request, with a test plan.
-3. A separate agent reviews it. No agent signs off its own work.
-4. Auto-merge once the review passes and the check gate is green.
-5. Merges to main publish to Roblox from GitHub Actions, to new servers only.
-6. New features ship behind a live on/off switch. The switch goes on as soon as the publish lands, and the off switch stays for instant rollback.
-7. Servers are never restarted unless the owner says so.
-8. Threads never sit idle while issues are open: they park what is stuck and take the next one.
-9. Every deliverable is a file in the shared folder and the library, so nothing lives only in a chat.
-
-### What is where
-| Path | Holds |
+| Path in `starter-game-repo/` | Holds |
 |---|---|
-| `README.md` | This file: what the repo is, the setup steps, the roster |
-| `EXAMPLES.md` | Worked examples: how each piece is used, step by step, taken from the first game made with this template |
-| `library/Setup/` | Project instructions text, coordinator guide, roster and routing, working rules, sync rules, secret names, owner preferences, scheduled tasks, the memory seed, and moving or rebuilding the project (`6-moving-or-rebuilding.md`) |
-| `library/Coordinator/` | The coordinator's own file: routing table, top rules, idle check, how to start threads |
-| `library/<Thread>/<Thread Name>.md` | Each agent's starting file: lane, model, what to read first, how it takes work, known traps, skills |
-| `library/<Thread>/<Helper>/` | Each helper agent's starting file |
-| `library/Growth-Agent/playbooks/` | Home recommendations, funnels, the benchmark sheet, go or no-go, A/B tests, store copy and event cards, ads basics, short video format, reels study, Buffer posting, winding a game down |
-| `library/Growth-Agent/story-kit/` | The animated story video: the scene engine (narrator, faces, day worlds), voice, re-voice, assemble, and a one-command run |
-| `library/Motion-FX-Agent/video-tools/` | Recording tips, a shot list template, the page video cut and the story clip cut |
-| `memory/` | Word for word copies of the project instructions and project memory, written during setup and kept current by Sync-Agent |
-| `starter-game-repo/` | Everything a new game repo starts with: `CLAUDE.md` (studio rules), `dot-claude/` (agent definitions and skills; becomes `.claude/`), issue forms and labels, the Rojo layout, `rokit.toml`, the check gate, starter modules (remotes, saves, analytics, restart notice), unit tests and the UI gate (`tools/cloudcheck`), and the check, automerge, labels, publish, restart, flags, upload, asset permission, analytics, store page, store media, game pass, developer product, badge, run-luau and branch cleanup workflows |
-| `.github/ISSUE_TEMPLATE/` | A form for reporting a problem with this template |
-| `.github/labels.json` | The `template` label the problem form uses |
-| `CHOICES.md` | The choices made in this template, one line each |
+| `CLAUDE.md` | The 18 numbered rules, the Never list, commands, naming, known traps |
+| `AGENTS.md` | The router: issue label to area guide |
+| `library/_shared/` | `rules.md` (a thread's life, GitHub from a cloud thread, switches and publishing), and the lists below |
+| `library/areas/<area>/CONTEXT.md` | One contract per kind of work: gameplay, ui, design, tools, model, motion-fx, growth, review-qa, sync |
+| `library/coordinator/` | The coordinator's guide, project setup and hand-off, scheduled tasks |
+| `library/vault/` | The owner's preferences by area, the recurring mistakes with their checks, the owner's exact words |
+| `library/_tools/` | Scripts that check the library itself: links, guide shape and size, skills list, tools list, vault wiring |
+| `library/memory/` | The project instructions text and the project memory seed |
+| `dot-claude/` | 48 skills, 9 helper roles and the hard-rules hook. Becomes `.claude/` in a game repo |
+| `.github/` | Issue forms and labels, and the workflows: check, automerge, publish, switches, uploads, store page, analytics |
+| `games/GAME_SLUG/` | The Rojo project, starter modules (remotes, saves, switches, analytics, restart notice), unit tests, the UI gate and the Open Cloud scripts |
+| `docs/` | The setup guide, the design folder, decisions and go-live lines (one file each) |
 
-### Licences
-The skills under `starter-game-repo/dot-claude/skills/` include third-party skills under the MIT licence. Each keeps its `LICENSE` file, and `THIRD_PARTY.md` in that folder lists where each came from. Keep those files if you share or publish a copy.
+### The lists
 
-The game repo's `src/server/Vendor/ProfileStore.luau` is [ProfileStore](https://github.com/MadStudioRoblox/ProfileStore) by loleris, under the MIT licence, kept exactly as shipped. The UI gate and test runner in `tools/cloudcheck` use [`@luau-rs/luau`](https://www.npmjs.com/package/@luau-rs/luau) from npm.
+| List | Where |
+|---|---|
+| Skills, with what each is for and where it came from | `starter-game-repo/library/_shared/skills.md`, sources in `starter-game-repo/dot-claude/skills/THIRD_PARTY.md` |
+| Tools: every script and workflow, with when to use it | `starter-game-repo/library/_shared/tools.md` |
+| Repos, connectors, and ideas the first game built that are not shipped here | `starter-game-repo/library/_shared/repos-and-ideas.md` |
+| Rules learned the hard way, with what happened | `starter-game-repo/library/_shared/lessons.md` |
+| Worked examples, step by step | `starter-game-repo/library/_shared/examples.md` |
+| Why it is set up this way | `starter-game-repo/library/_shared/choices.md` |
+
+## Working on the template itself
+
+- `bash tools/check-template.sh` is this repo's own check. It runs the starter's library checks, makes a trial game in a temp folder with `tools/make-game.sh`, and runs that game's checks: the scripted checks on a real change, the unit tests, the strict type check and the UI gate. Run it before every pull request here.
+- Nothing tied to one game goes in this repo: no game names, ids, player data or numbers.
+- A problem found while using the template: open an issue here with the "Problem with the template" form.
+- The library layout follows [FileDriven-Architecture](https://github.com/derekburnz/FileDriven-Architecture), which is the same method without the Roblox parts. Reusable models, UI kits and code from earlier games are in [Roblox-Asset-Library](https://github.com/derekburnz/Roblox-Asset-Library).
+
+## Licences
+
+This template is under the MIT licence (`LICENSE`).
+
+- The skills under `starter-game-repo/dot-claude/skills/` include third-party skills. Each keeps its own `LICENSE` file where its source has one, and `THIRD_PARTY.md` in that folder lists where each came from and at which commit. Keep those files in every copy.
+- `src/server/Vendor/ProfileStore.luau` in the game folder is [ProfileStore](https://github.com/MadStudioRoblox/ProfileStore) by loleris, under the Apache License 2.0, kept as shipped with two header lines added. Its license text is beside it in `ProfileStore.LICENSE.md`.
+- The scripts in `starter-game-repo/library/_tools/` come from FileDriven-Architecture (MIT).
+- The UI gate and test runner in `tools/cloudcheck` use [`@luau-rs/luau`](https://www.npmjs.com/package/@luau-rs/luau) from npm.

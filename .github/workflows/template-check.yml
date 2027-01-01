@@ -1,0 +1,35 @@
+# The template's own check on every pull request and push to main: the starter's library checks, then a trial game
+# made with tools/make-game.sh and that game's checks (tools/check-template.sh says what each step proves).
+# The workflows under starter-game-repo/.github/ do not run here; they run in a game repo made from the template.
+name: template-check
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: template-check-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: Trial game from the template passes its checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 20
+
+      - name: PyYAML for the workflow and form parse
+        run: python3 -m pip install --quiet pyyaml
+
+      - name: Run the template check
+        run: bash tools/check-template.sh

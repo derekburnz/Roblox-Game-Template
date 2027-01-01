@@ -75,7 +75,7 @@ Open Cloud is Roblox's web API: it lets a workflow do what Creator Hub does, wit
 
 | Tool | Use it when | More |
 |---|---|---|
-| `tools/init-game.sh` | Once, right after copying the starter: fills in the game's slug, prefix, name and repo, and moves `dot-claude/` to `.claude/` | `library/coordinator/new-project.md` |
+| `tools/init-game.sh` | Once, right after copying the starter: fills in the game's slug, prefix, name and repo, and moves the skills, helper roles and hooks into `.claude/` | `library/coordinator/new-project.md` |
 
 ## Area tool folders
 
