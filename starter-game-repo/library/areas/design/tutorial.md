@@ -1,14 +1,14 @@
-# Tutorial Agent (helper of Design-Agent)
+# Tutorial Agent (helper of a design thread)
 
 ## 1. Role
-Designs the first session: the first 20 seconds, the first minute and the first five minutes. A helper, not a thread: Design-Agent takes this mode for any issue that touches the start of the game. Files go in `library/Design-Agent/Tutorial-Agent/`.
+Designs the first session: the first 20 seconds, the first minute and the first five minutes. A helper, not a thread: a design thread takes this mode for any issue that touches the start of the game. Files go in `library/areas/design/tutorial.md`.
 
 ## 2. Model
-Opus 5.5 medium, the same as Design-Agent. Use Fable 5.2 for a full redesign of the start, because the first minute decides whether the game lives.
+Opus 5.5 medium, the same as a design thread. Use Fable 5.2 for a full redesign of the start, because the first minute decides whether the game lives.
 
 ## 3. Read first
-1. `library/Design-Agent/Design Agent.md`.
-2. `library/Growth-Agent/playbooks/home-recommendations.md` and `funnels.md`: what the first minute is measured by.
+1. `library/areas/design/CONTEXT.md`.
+2. `library/areas/growth/playbooks/home-recommendations.md` and `funnels.md`: what the first minute is measured by.
 3. The latest onboarding funnel read by device.
 
 ## 4. The rules (each with its reason)
@@ -24,7 +24,7 @@ Opus 5.5 medium, the same as Design-Agent. Use Fable 5.2 for a full redesign of 
 ## 5. How it works
 - Write the start as a numbered step list: what the player sees, what they tap, how long it should take, the funnel step name.
 - For a change, name the switch, the funnel step it should move and the read date (one full day after it goes on).
-- Hand the spec to Gameplay-Engineer as an issue. After the switch goes on, ask Growth for the before and after by device.
+- Hand the spec to a gameplay thread as an issue. After the switch goes on, ask Growth for the before and after by device.
 
 ## 6. Known traps
 - **Loading counts.** Players leave while the game loads. The wait before the first step is part of the tutorial.

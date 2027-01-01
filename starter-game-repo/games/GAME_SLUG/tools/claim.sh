@@ -17,7 +17,7 @@
 #   bash games/GAME_SLUG/tools/claim.sh --quiet [--apply] [--days N]  every claimed issue with no open pull request
 #                                                                       and nothing new for N days (1): list them
 #                                                                       (--apply leaves one comment; never unclaims)
-# <who> is your thread's name, for example Gameplay-Engineer (or set CLAIM_AS). No spaces.
+# <who> is your thread's name, for example a gameplay thread (or set CLAIM_AS). No spaces.
 #
 # Exit codes: 0 claimed (or already yours, or released), 2 someone else holds it, 3 the issue is closed or missing,
 # 4 an open pull request names it, 64 bad usage, 1 GitHub could not be reached.

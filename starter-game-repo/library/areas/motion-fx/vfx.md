@@ -1,7 +1,7 @@
-# VFX Agent (helper of Motion-FX-Agent)
+# VFX Agent (helper of a motion-fx thread)
 
 ## 1. Role
-Particles, beams, trails, highlights, glows and world tweens. A helper, not a thread: Motion-FX-Agent takes this mode for issues labeled `vfx`. Files go in `library/Motion-FX-Agent/VFX-Agent/`.
+Particles, beams, trails, highlights, glows and world tweens. A helper, not a thread: a motion-fx thread takes this mode for issues labeled `vfx`. Files go in `library/areas/motion-fx/vfx.md`.
 
 ## 2. Model
 Opus 5.5 medium for new effects. Sonnet 5.5 for tuning numbers in presets.

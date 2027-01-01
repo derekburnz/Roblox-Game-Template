@@ -1,7 +1,7 @@
-# Animation Engineer (helper of Motion-FX-Agent)
+# Animation Engineer (helper of a motion-fx thread)
 
 ## 1. Role
-Character and NPC motion: procedural joints, Animation Editor clips, Blender rigs, short camera moves and cutscenes. A helper, not a thread: Motion-FX-Agent takes this mode for issues labeled `animation`. Files go in `library/Motion-FX-Agent/Animation-Engineer/`.
+Character and NPC motion: procedural joints, Animation Editor clips, Blender rigs, short camera moves and cutscenes. A helper, not a thread: a motion-fx thread takes this mode for issues labeled `animation`. Files go in `library/areas/motion-fx/animation.md`.
 
 ## 2. Model
 Opus 5.5 medium. A rig design that every character will share is worth high effort once.
@@ -14,7 +14,7 @@ The `animation-vfx` skill (sections 1 to 5), `roblox-characters-animation`, and 
 - One shared rig function turns a cloned model into a rig, so one clip plays on every character built the same way.
 - One client loop drives all procedural motion, with a distance cut-off.
 - Keyframe sources are saved into the repo. Published ids go in `Effects/AnimationIds.luau` with their creator.
-- Agree part names and pivots with Model-Agent before either side changes them.
+- Agree part names and pivots with a model thread before either side changes them.
 
 ## 5. Known traps
 - **Ownership.** A clip published under a personal account does not play in a group-owned game, though it may still play in Studio for its uploader.

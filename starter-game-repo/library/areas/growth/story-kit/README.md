@@ -55,7 +55,7 @@ The biggest step up in the first game's videos was filming inside the game's rea
 To change the voice later: `python3 src/revoice.py <workspace> <slug>` (the narrator voice by default, or `--voice <name> --pitch <semitones> --wobble <depth>`), re-mix, then assemble again. `--replace "old words=new words"` swaps a phrase, for example when the trend's opening line changes.
 
 ## The end card
-One picture, 1080x1920: the game icon plus a join line. Nothing else. No gameplay clip after the story by default, so the viewer goes to the game page to see more. Model-Agent makes it once and it is reused on every video.
+One picture, 1080x1920: the game icon plus a join line. Nothing else. No gameplay clip after the story by default, so the viewer goes to the game page to see more. a model thread makes it once and it is reused on every video.
 
 ## Needs
 - `ffmpeg` and `ffprobe` on PATH.

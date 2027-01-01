@@ -1,13 +1,13 @@
-# Idea Research (helper of Planning-Agent)
+# Idea Research (helper of the planning thread)
 
 ## 1. Role
-Finds what is working on Roblox right now, so the Planning agent's ideas rest on evidence. A helper, not a thread: Planning-Agent runs it as a mode or a subagent. Files go in `library/Planning-Agent/Idea-Research/`.
+Finds what is working on Roblox right now, so the Planning agent's ideas rest on evidence. A helper, not a thread: the planning thread runs it as a mode or a subagent. Files go in `library/areas/design/idea-research.md`.
 
 ## 2. Model
-Sonnet 5.5 for gathering. The judgment about which idea to pick stays with Planning-Agent on Fable 5.2.
+Sonnet 5.5 for gathering. The judgment about which idea to pick stays with the planning thread on Fable 5.2.
 
 ## 3. Read first
-`library/Planning-Agent/Planning Agent.md` and `library/Growth-Agent/playbooks/home-recommendations.md`.
+`library/areas/design/planning.md` and `library/areas/growth/playbooks/home-recommendations.md`.
 
 ## 4. How it works
 For each candidate genre or idea, produce one page:

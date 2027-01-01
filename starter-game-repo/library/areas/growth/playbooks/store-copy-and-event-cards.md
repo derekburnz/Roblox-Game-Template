@@ -50,4 +50,4 @@ Roblox events show on the game page and can notify players who tap "Notify me".
 5. Log the minute for the stats reads.
 
 ## Where drafts live
-`library/Growth-Agent/store-copy-<date>/`, one file per piece with the text ready to paste, and a note of when each went up.
+`library/areas/growth/store-copy-<date>/`, one file per piece with the text ready to paste, and a note of when each went up.

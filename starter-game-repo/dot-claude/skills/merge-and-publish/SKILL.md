@@ -19,36 +19,41 @@ Rule: a pull request merges once a separate reviewer has passed its exact head a
 
 The required check must report on every pull request or auto-merge waits forever. So never put `paths` filters on `check.yml`'s `pull_request` trigger and never rename the `gate` job without changing the ruleset with it.
 
-When two pull requests both add a live switch, arm only one at a time. Each edits the same lists in `LiveFlags.luau`; the second merges main in first.
+Plain documents pull requests (a `.md` under `docs/` or `library/`, a skill's `.md`) merge themselves once the checks pass, with no review queue and no publish; so does an upload gate pull request that only adds lines to `.github/upload-allow.txt`. Anything that names a store page, a price, odds or the go-live list still goes to Review-QA (`.github/scripts/automerge.sh` has the exact rules).
 
-## 2. Publish to Roblox without Studio
+Two pull requests that both add a live switch never conflict on it: each switch is a file of its own (section 3).
 
-`.github/workflows/publish.yml` builds `default.project.json` with Rojo and uploads it through Open Cloud (`games/<game-slug>/tools/opencloud/publish.sh`).
+## 2. Publish: dev first, then live
 
-- **Automatic publish:** with the repo variable `AUTO_PUBLISH` set to `true`, the tip of main is published after every check run on main that passes. Every merge ships, so merge only what is ready to ship.
-- **By hand:** dispatch `publish.yml` on `main` with `version_type` `Published` (goes live) or `Saved` (adds a version to the place history without going live). The owner can press Run workflow on the Actions tab.
-- **Confirm it is live:** read the "Published version N" line in the run log before telling anyone a fix is live. Never say "live" from a merged pull request alone.
-- **Who sees it:** running servers keep their old version; new servers start on the new one. That is normal and fine for most changes.
-- **Roll back:** Creator Hub > the place > Version History, or flip the feature's switch off (section 3), which is faster.
-- **Failures:** a missing secret fails the first step with that message. A 401 or 403 means the key lacks a permission or its IP list blocks GitHub. A 409 means a Studio session has the place open in Team Create. Tell the owner the setup guide step instead of retrying.
+There are two experiences. **Dev** is a private copy where every merge lands by itself. **Live** is what players join. `.github/workflows/publish.yml` builds `default.project.json` with Rojo and uploads it through Open Cloud (`games/<game-slug>/tools/opencloud/publish.sh`).
+
+- **Dev, automatic:** with the repo variable `AUTO_PUBLISH` set to `true`, the tip of main is published to dev after every check run on main that passes. A merge of documents only is skipped, and the file `.github/publish-hold` holds every automatic publish while it exists.
+- **New switches turn on in dev by themselves.** After a dev publish, the `dev-switches` job runs `flags.sh new-on`: every switch that dev has and live does not yet is turned on in dev and in Studio's store, unless it is listed in `tools/opencloud/dev-switch-hold.txt`. So a merged feature can be seen on dev with nobody flipping anything.
+- **Confirm it landed:** take the `publish` run created after the merge and check that its upload job ran and printed "Published version N". A green run can be a skipped one. Never say "on dev" from a merged pull request alone.
+- **Live:** dispatch `publish.yml` with `target` `live`, `commit` the full 40-character sha that was checked on dev, and `owner_go_ahead` carrying the owner's words for live. The run refuses a commit with no passed check run. Standing words ("push checked work to live without asking") are written in `library/_shared/owner.md` with their date; without them, ask each time.
+- **After a live push, match the switches:** `flags.yml` with `action` `compare` lists where dev and live differ. Turn on in live each switch that was checked on dev (`target` `live`, `action` `set`, with `owner_go_ahead`), one run at a time.
+- **Who sees it:** running servers keep their old version; new servers start on the new one. That is normal. Never wait for older servers to empty, and never restart to hurry them (section 4).
+- **Roll back:** flip the feature's switch off (section 3), which takes a minute. A whole build: publish the earlier commit the same way.
+- **Failures:** a missing secret fails the first step with that message. A 401 or 403 means the key lacks a permission or its IP list blocks GitHub. A 409 means a Studio session has the place open: close Studio and run it again. Roblox answering 5xx is retried by the script.
 - **Limits:** Open Cloud place publishing cannot update some instance types made only in Studio (for example unions and EditableMesh). If assets start using them, publish those changes from Studio.
-
-The same script runs from Git Bash on a PC with the key in the environment: `cd games/<game-slug> && UNIVERSE_ID=... PLACE_ID=... tools/opencloud/publish.sh Published`.
 
 ## 3. Live switches (ship dark, switch on, keep the off switch)
 
-A new feature ships behind a switch in `src/shared/LiveFlags.luau`, off by default (`OFF_BY_DEFAULT`). The header of that file explains the two kinds of switch.
+A new feature ships behind a switch: a new file `games/<game-slug>/src/shared/LiveFlagSwitches/<key>.luau` that returns `{ default = "off" }`, with a comment saying what it turns on and what it needs. Copy `exampleFeature.luau`. One file per switch means two pull requests never edit one list.
 
-1. The pull request adds the key and wraps the feature in `LiveFlags.isOn("name")`. It merges and publishes while off, so nothing changes for players.
-2. In the same hour the publish lands, turn it on: dispatch `flags.yml` with `action: set`, `key: name`, `value: true`. Do not stagger switches over days unless the owner asks; held work is unshipped work.
-3. Run one flags run at a time and read the job log to confirm: `name = true (ON in every server)`. Servers pick a change up within about a minute.
-4. Tell the growth thread the exact UTC minute each switch went on. Before and after reads split on that minute.
-5. Something wrong? `value: false` (or `action: clear`) is the instant rollback. Then fix forward in a new pull request.
-6. Retire a switch once its feature has been on for good: remove the key and the `isOn` checks in one small pull request. Search the whole repo for the key first, and check nothing was "shipped" by setting the stored value true while the code default stayed off.
+1. The same pull request adds the go-live line as a new file `docs/growth/go-live/<key>.md` and the code-map line as a new file in `library/_shared/code-map/`, and wraps the feature in `LiveFlags.isOn("<key>")`. A client waits with `LiveFlags.waitReady()` before its first read. `vault-checks.sh` fails the pull request when one of the files is missing.
+2. It merges and publishes while off, so nothing changes for players. On dev it turns on by itself (section 2).
+3. Look at it on dev. Then push to live and turn it on there, the same hour: held work is unshipped work.
+4. By hand: dispatch `flags.yml` with `target` (`dev`, `studio` or `live`), `action` (`show`, `set`, `clear`, `compare`, `new-show`, `new-on`), `key` and `value`. One run at a time; read the job log to confirm. Servers pick a change up within about a minute.
+5. Tell the growth thread the exact UTC minute each live switch went on. Before and after reads split on that minute.
+6. Something wrong? `value: false` (or `action: clear`) is the instant rollback. Then fix forward in a new pull request.
+7. Retire a switch once its feature has long been on for everybody (skill `routine-upkeep`, "Old switches out"). Never give a new switch a retired one's name: the stored value would start it on.
+
+All switch values of an experience sit in one DataStore entry, read once a minute by each server. Why: one entry per switch outgrew a new server's read budget once the first game had a few dozen switches.
 
 Code reaches a server only when that server starts, so a switch turned on is live only on servers new enough to contain the feature. Servers older than the publish ignore a key they do not know.
 
-A feature that changes saved data needs more care: an older server must not drop or mangle a save a newer server wrote. Keep its switch off until no server older than the publish is running, or ask the owner for a restart.
+A feature that changes saved data needs more care: an older server must not drop or mangle a save a newer server wrote. Save new data where old code leaves it alone, and test that before the merge (`library/vault/recurring/save-change-on-mixed-servers.md`).
 
 Every change to the tutorial or the first session ships behind a switch, with no exception. A broken first minute loses new players before anyone can react.
 
@@ -59,7 +64,7 @@ A restart moves every running server onto the newest version and disconnects eve
 When the owner does ask:
 1. Check the build they want is already published (section 2). Never restart onto an old build.
 2. Record the live player count just before and 30 to 60 seconds after, so the cost of the restart is known. The public endpoint `https://games.roblox.com/v1/games?universeIds=<universe id>` has the field `playing`.
-3. Dispatch `restart-servers.yml` (with `warn_players` on, every server shows its players a countdown first: 10 and 2 minutes, 30 seconds, then now), or `publish.yml` with `restart_servers` ticked, which runs the same countdown. The countdown needs `universe-messaging-service:publish` on the key; without it the run warns and restarts with no countdown.
+3. Dispatch `restart-servers.yml` with `target` `live` and the owner's fresh words in `owner_go_ahead` (with `warn_players` on, every server shows its players a countdown first: 10 and 2 minutes, 30 seconds, then now), or `publish.yml` with `restart_servers` ticked, which runs the same countdown. The countdown needs `universe-messaging-service:publish` on the key; without it the run warns and restarts with no countdown.
 4. Tell the owner the minute it finished and both player counts.
 
 `AUTO_RESTART` stays unset unless the owner asks for automatic restarts.
@@ -67,7 +72,7 @@ When the owner does ask:
 ## 5. Other Open Cloud jobs
 
 The starter repo also ships:
-- `upload-asset.yml`: uploads pictures (Image or Decal) or sounds (Audio) from the repo, one file or a batch, from any branch, and prints each `rbxassetid`. The owner of the upload is the group in `ROBLOX_GROUP_ID`, else the user in `ROBLOX_OWNER_USER_ID`. Every run makes new assets, so upload once and commit the id. Audio counts against the owner's monthly allowance.
+- `upload-asset.yml`: uploads pictures (Image or Decal) or sounds (Audio) from the repo, one file or a batch of up to 20, and prints each `rbxassetid`. It runs on main and refuses any file whose sha256 and path are not on `.github/upload-allow.txt` (the image gate: `library/areas/review-qa/image-gate.md`). The owner of the upload is the group in `ROBLOX_GROUP_ID`, else the user in `ROBLOX_OWNER_USER_ID`. Every run makes new assets, so upload once and commit the id. Audio counts against the owner's monthly allowance.
 - `asset-permissions.yml`: `list` prints every `rbxassetid` the shipped code uses; `grant` gives the experience Use permission on each, so assets owned by a person keep working in a group-owned game. Run `grant` after new ids land.
 - `repo-labels.yml`: creates the labels in `.github/labels.json` whenever that file changes on main.
 

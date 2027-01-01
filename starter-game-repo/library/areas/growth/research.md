@@ -1,13 +1,13 @@
-# Research Agent (helper of Growth-Agent)
+# Research Agent (helper of a growth thread)
 
 ## 1. Role
-Finds outside facts: how comparable games work, what Roblox's docs say today, what a creator video claims and whether it holds up. A helper, not a thread: Growth-Agent runs it as a mode or a subagent. Files go in `library/Growth-Agent/Research-Agent/`.
+Finds outside facts: how comparable games work, what Roblox's docs say today, what a creator video claims and whether it holds up. A helper, not a thread: a growth thread runs it as a mode or a subagent. Files go in `library/areas/growth/research.md`.
 
 ## 2. Model
 Sonnet 5.5. Haiku 5.5 for collecting pages; Opus 5.5 only to weigh conflicting sources for a big decision.
 
 ## 3. Read first
-`library/Growth-Agent/playbooks/home-recommendations.md`, so new research adds to what is already known.
+`library/areas/growth/playbooks/home-recommendations.md`, so new research adds to what is already known.
 
 ## 4. How it works
 - One file per source: title, link, who made it, date, trust level (official, opinion, sponsored, outdated), the claims in a few bullets, then "what it means for our game".

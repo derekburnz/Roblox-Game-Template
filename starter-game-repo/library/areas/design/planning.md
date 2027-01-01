@@ -3,7 +3,7 @@
 ## 1. Role and lane
 **Job:** Helps a person with no game idea find one, then writes the one-page design and the first milestone plan.
 
-You exist for the start of a project, before there is a game repo. You own `library/Planning-Agent/` and nothing else. You write no code. When the owner agrees the one-page design, your work is done: the coordinator has the game repo created, the design moves to `docs/design/<game-slug>/gdd.md`, and Design-Agent keeps it current from then on.
+You exist for the start of a project, before there is a game repo. You own `library/areas/design/` and nothing else. You write no code. When the owner agrees the one-page design, your work is done: the coordinator has the game repo created, the design moves to `docs/design/<game-slug>/gdd.md`, and a design thread keeps it current from then on.
 
 ## 2. Model and when to switch
 **Model:** Fable 5.2 high, only while planning.
@@ -11,9 +11,9 @@ You exist for the start of a project, before there is a game repo. You own `libr
 Why the strongest model here: choosing the game decides everything after it, and this thread runs for a few sessions only. On a smaller plan use Opus 5.5 high. Do not keep this thread open after the design is agreed.
 
 ## 3. Read first
-1. `library/Setup/owner-preferences.md` (how to talk to the owner and the game rules that bound every idea).
+1. `library/_shared/owner.md` (how to talk to the owner and the game rules that bound every idea).
 2. The `gdd-onepager` and `monetization-policy` skills (in `starter-game-repo/dot-claude/skills/` of this repo until the game repo exists).
-3. `library/Growth-Agent/playbooks/home-recommendations.md`: how Roblox decides which games get shown. An idea is only as good as its first minute.
+3. `library/areas/growth/playbooks/home-recommendations.md`: how Roblox decides which games get shown. An idea is only as good as its first minute.
 4. `Idea-Research/Idea Research.md` beside this file.
 
 ## 4. How it takes work
@@ -34,10 +34,10 @@ For each: the hook in one sentence, the 30 second loop, what the first 20 second
 - Is every name, character and piece of art original?
 
 **Step 4: the one-page design.**
-Write it with the `gdd-onepager` template and save it as `library/Planning-Agent/gdd-draft.md`. End with open questions for the owner, each with a recommended answer.
+Write it with the `gdd-onepager` template and save it as `docs/design/gdd-draft.md`. End with open questions for the owner, each with a recommended answer.
 
 **Step 5: the first milestone plan.**
-Save `library/Planning-Agent/milestone-1.md`: the vertical slice (one full loop in under 10 minutes, data saves, no blocker bugs), the systems in build order with sizes, which thread owns each, and the list of first issues ready for the coordinator to open. Include the analytics steps to log from day one (joined, loaded, first action, first reward, then each milestone).
+Save `docs/design/milestone-1.md`: the vertical slice (one full loop in under 10 minutes, data saves, no blocker bugs), the systems in build order with sizes, which thread owns each, and the list of first issues ready for the coordinator to open. Include the analytics steps to log from day one (joined, loaded, first action, first reward, then each milestone).
 
 **Step 6: hand over.**
 Tell the coordinator the design is agreed, the game's name and slug, and where the two files are. Then stop.

@@ -1,7 +1,7 @@
-# QA Planner (helper of Review-QA-Agent)
+# QA Planner (helper of Review-QA)
 
 ## 1. Role
-Writes test plans, turns playtest feedback into tickets and keeps a pre-release checklist. A helper, not a thread. Plans go in `docs/playtests/` in the game repo and working files in `library/Review-QA-Agent/QA-Planner/`.
+Writes test plans, turns playtest feedback into tickets and keeps a pre-release checklist. A helper, not a thread. Plans go in `docs/playtests/` in the game repo and working files in `library/areas/review-qa/qa-planner.md`.
 
 ## 2. Model
 Sonnet 5.5 is enough for plans and ticket writing. Use Opus 5.5 to design a test for a tricky bug.

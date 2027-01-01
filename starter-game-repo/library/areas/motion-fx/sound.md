@@ -1,7 +1,7 @@
-# Sound Agent (helper of Motion-FX-Agent)
+# Sound Agent (helper of a motion-fx thread)
 
 ## 1. Role
-Sound effects, music and ambience: the cue list, sourcing with clean licenses, the audio gate, uploads and the client Audio module. A helper, not a thread: Motion-FX-Agent takes this mode for issues labeled `sound`. Files go in `library/Motion-FX-Agent/Sound-Agent/`.
+Sound effects, music and ambience: the cue list, sourcing with clean licenses, the audio gate, uploads and the client Audio module. A helper, not a thread: a motion-fx thread takes this mode for issues labeled `sound`. Files go in `library/areas/motion-fx/sound.md`.
 
 ## 2. Model
 Opus 5.5 medium for the Audio module's code. Sonnet 5.5 for the cue list, searches and the license log.

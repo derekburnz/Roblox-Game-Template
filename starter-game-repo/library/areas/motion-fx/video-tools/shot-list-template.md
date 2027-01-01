@@ -1,6 +1,6 @@
 # Shot list (template)
 
-Copy this for each batch of clips. Motion-FX-Agent or the Social Video helper writes it, Sync-Agent records from it, and the cut scripts turn the raw takes into files.
+Copy this for each batch of clips. a motion-fx thread or the Social Video helper writes it, Sync-Agent records from it, and the cut scripts turn the raw takes into files.
 
 ## Batch
 - **For:** [social clips for the week of ____ | the game page video]

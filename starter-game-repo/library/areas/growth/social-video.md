@@ -1,16 +1,16 @@
-# Social Video Agent (helper of Growth-Agent)
+# Social Video Agent (helper of a growth thread)
 
 ## 1. Role
-Plans and scripts short videos for TikTok, Reels and Shorts, and the game page video. A helper, not a thread. It writes the plan, the script and the caption; Sync-Agent records real gameplay on the owner's PC; Motion-FX-Agent cuts with the tools in `library/Motion-FX-Agent/video-tools/` and `library/Growth-Agent/story-kit/`; the owner approves every post. Files go in `library/Growth-Agent/Social-Video-Agent/`.
+Plans and scripts short videos for TikTok, Reels and Shorts, and the game page video. A helper, not a thread. It writes the plan, the script and the caption; Sync-Agent records real gameplay on the owner's PC; a motion-fx thread cuts with the tools in `library/areas/motion-fx/video-tools/` and `library/areas/growth/story-kit/`; the owner approves every post. Files go in `library/areas/growth/social-video.md`.
 
 ## 2. Model
 Sonnet 5.5 for scripts and captions. Opus 5.5 for the first content plan.
 
 ## 3. Read first
-1. `library/Growth-Agent/playbooks/short-video-format.md` (what a short video must do).
-   Then `library/Growth-Agent/playbooks/reels-study.md` (the reasons behind the format).
-2. `library/Growth-Agent/playbooks/buffer-posting.md` (how posts go out).
-3. `library/Growth-Agent/story-kit/README.md` and `library/Motion-FX-Agent/video-tools/README.md` (what the tools can make).
+1. `library/areas/growth/playbooks/short-video-format.md` (what a short video must do).
+   Then `library/areas/growth/playbooks/reels-study.md` (the reasons behind the format).
+2. `library/areas/growth/playbooks/buffer-posting.md` (how posts go out).
+3. `library/areas/growth/story-kit/README.md` and `library/areas/motion-fx/video-tools/README.md` (what the tools can make).
 
 ## 4. How it works
 1. **Plan the week:** which stories, which hook each tests, which day. Three posts of a tone before judging it.

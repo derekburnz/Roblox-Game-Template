@@ -1,6 +1,6 @@
 # Recording tips (Studio on the owner's PC)
 
-How to get smooth, clean gameplay recordings. Sync-Agent records; Motion-FX-Agent cuts.
+How to get smooth, clean gameplay recordings. Sync-Agent records; a motion-fx thread cuts.
 
 ## Before the session
 - **Plan every clip first:** a shot list with camera, action and length. The owner's PC time is short; do not spend it deciding what to film.

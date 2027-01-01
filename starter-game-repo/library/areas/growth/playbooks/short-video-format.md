@@ -67,7 +67,7 @@ Only the game's own music or music licensed for use off Roblox. Music from Roblo
 Different rules, because it sits on the store page:
 - Real gameplay only.
 - No on-screen text.
-- Smooth takes (see `library/Motion-FX-Agent/video-tools/recording-tips.md`).
+- Smooth takes (see `library/areas/motion-fx/video-tools/recording-tips.md`).
 - The test character is not the focus, and no clutter in frame (pop-ups, tips, other players' names).
 - The best moment in the first 3 seconds. About 20 seconds, 1920 x 1080.
 - The owner uploads it.

@@ -6,7 +6,7 @@ Buffer is a scheduling tool that cross-posts one video to several apps (TikTok, 
 **The owner approves every push.** Claude prepares the draft, the caption and the slot. Nothing is queued, moved or published until the owner says so for that video. A public post cannot be taken back, and it goes out under the owner's name.
 
 ## Flow
-1. **Draft.** The finished video file is saved in `library/Growth-Agent/` (finals only) and its path is given to the coordinator, with the caption and the proposed slot.
+1. **Draft.** The finished video file is saved in `library/areas/growth/` (finals only) and its path is given to the coordinator, with the caption and the proposed slot.
 2. **The owner's OK,** for that video, in their own words.
 3. **Queue.** In the owner's signed-in browser, with their say for this job: add the video to Buffer for each app, paste the caption, set the slot. Never type a password or a code. If a login prompt appears, stop and tell the owner.
 4. **Check.** Read the queue back: the right video, the right caption per app, the right time in the owner's time zone.
@@ -32,7 +32,7 @@ How it worked from a cloud thread driving the owner's Chrome:
 A site with a strict content policy (Roblox Creator Hub, for example) blocks that fetch. There, open a tab on a site that allows it with a real button click, fetch there, and send the bytes back with `window.opener.postMessage`.
 
 ## Results
-A few days after each post, read views, likes, comments and follows per video per app (from each app's page or Buffer's own stats) and append a row to the results table in `library/Growth-Agent/Social-Video-Agent/`. Tell the owner in a few lines which story and which app did best.
+A few days after each post, read views, likes, comments and follows per video per app (from each app's page or Buffer's own stats) and append a row to the results table in `library/areas/growth/social-video.md`. Tell the owner in a few lines which story and which app did best.
 
 ## Setting up accounts (the owner does this once)
 The owner creates the social accounts and connects them to Buffer. Claude can list the steps and suggested defaults (a handle that matches the game, a bio that says what the game is and links to it) and never creates accounts or enters credentials.

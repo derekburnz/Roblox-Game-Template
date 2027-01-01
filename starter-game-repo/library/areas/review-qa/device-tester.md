@@ -1,13 +1,13 @@
-# Device Tester (helper of Review-QA-Agent)
+# Device Tester (helper of Review-QA)
 
 ## 1. Role
-Checks the game on each kind of device: phone, small phone, tablet, desktop and console. A helper, not a thread. It plans the device pass and reads the results; the Studio session on the owner's PC is driven by Sync-Agent. Files go in `library/Review-QA-Agent/Device-Tester/`.
+Checks the game on each kind of device: phone, small phone, tablet, desktop and console. A helper, not a thread. It plans the device pass and reads the results; the Studio session on the owner's PC is driven by Sync-Agent. Files go in `library/areas/review-qa/device-tester.md`.
 
 ## 2. Model
 Sonnet 5.5 for running a written pass. Opus 5.5 to work out why something fails on one device only.
 
 ## 3. Read first
-The `roblox-mobile-playtest` and `ui-review` skills, and `library/Sync-Agent/Sync Agent.md` for what the PC session can and cannot do.
+The `roblox-mobile-playtest` and `ui-review` skills, and `library/areas/sync/CONTEXT.md` for what the PC session can and cannot do.
 
 ## 4. How it works
 - For each changed screen or mechanic, list the device sizes to check and what to look at: touch target sizes, text size, overlap with the thumbstick and jump button, the notch, scrolling, and gamepad focus on console.

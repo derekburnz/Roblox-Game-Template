@@ -6,18 +6,18 @@ name and `<GamePrefix>` the code prefix that `tools/init-game.sh` filled in.
 
 ## 1. A feature, from ask to live
 The owner writes in the project chat: "players leave before their first catch, make it faster".
-1. **Issue.** The coordinator opens a Task issue with the `gameplay` label and routes it to Design-Agent.
-2. **Spec.** Design-Agent writes a one-page spec (skill `gdd-onepager`) in `docs/design/<game-slug>/`: what changes,
+1. **Issue.** The coordinator opens a Task issue with the `gameplay` label and routes it to a design thread.
+2. **Spec.** a design thread writes a one-page spec (skill `gdd-onepager`) in `docs/design/<game-slug>/`: what changes,
    the switch name (`fasterFirstCatch`), and how the funnel will show it worked.
-3. **Build.** Gameplay-Engineer claims the issue, adds `fasterFirstCatch` to `LiveFlags.KEYS` and `OFF_BY_DEFAULT`,
+3. **Build.** a gameplay thread claims the issue, adds `fasterFirstCatch` to `LiveFlags.KEYS` and `OFF_BY_DEFAULT`,
    builds on a `claude/` branch, runs the gate (`./check.sh`, or `tools/cloudcheck` in a cloud thread) and opens a PR
    with a test plan and "Closes #n".
-4. **Review.** Review-QA-Agent reviews the PR at its head (skills `remote-security-checklist`, `luau-conventions`),
+4. **Review.** Review-QA reviews the PR at its head (skills `remote-security-checklist`, `luau-conventions`),
    asks Sync-Agent for a Studio check if the change is visual, then arms auto-merge.
-5. **Live.** The merge publishes to new servers by itself (`publish.yml`). Within the hour Gameplay-Engineer runs
+5. **Live.** The merge publishes to new servers by itself (`publish.yml`). Within the hour a gameplay thread runs
    `flags.yml` with `set fasterFirstCatch true`. The off switch stays, so `set fasterFirstCatch false` rolls it back
    in about a minute without a publish.
-6. **Read.** Two days later Growth-Agent runs `analytics.yml` and compares the onboarding funnel before and after
+6. **Read.** Two days later a growth thread runs `analytics.yml` and compares the onboarding funnel before and after
    (playbook `benchmark-sheet.md`).
 
 ## 2. A switch read at server start
@@ -31,7 +31,7 @@ Without `waitReady`, a plain (default-on) switch that is off in the store still 
 every new server, and the prop goes up everywhere. The first game shipped exactly that bug once.
 
 ## 3. A Studio check on the owner's PC
-Review-QA-Agent needs a look at a new menu on a phone screen.
+Review-QA needs a look at a new menu on a phone screen.
 1. It sends Sync-Agent the steps through the coordinator: build from main, open the menu, screenshot at phone size.
 2. Sync-Agent starts Remote Control on the owner's PC (name and folder are in memory), pulls the game repo, runs
    `rojo build -o Dev.rbxlx`, opens the local file in Studio and runs the steps. It never opens or saves the
@@ -40,9 +40,9 @@ Review-QA-Agent needs a look at a new menu on a phone screen.
 4. Sync-Agent sends back the pictures and the commit it tested.
 
 ## 4. A short story video with the narrator voice
-Growth-Agent's Social Video helper plans it; Motion-FX-Agent renders it.
-1. Write `videos/<slug>/script.txt` by the rules in `library/Growth-Agent/playbooks/short-video-format.md`.
-2. Voice it: `python3 library/Growth-Agent/story-kit/src/kokoro_voice.py <workspace> <slug>`. The default is the
+a growth thread's Social Video helper plans it; a motion-fx thread renders it.
+1. Write `videos/<slug>/script.txt` by the rules in `library/areas/growth/playbooks/short-video-format.md`.
+2. Voice it: `python3 library/areas/growth/story-kit/src/kokoro_voice.py <workspace> <slug>`. The default is the
    voice the first game's owner picked by ear: Kokoro `am_adam` raised 4 semitones with a 0.08 wobble, the free
    match for the "In this town" trend narrator. `--pitch 3` is deeper, `--voice af_bella --pitch 0 --wobble 0` is
    a plain voice. Never clone a real person's voice.
@@ -52,7 +52,7 @@ Growth-Agent's Social Video helper plans it; Motion-FX-Agent renders it.
 5. To change the voice later without re-rendering: `python3 story-kit/src/revoice.py <workspace> <slug> --pitch 4`.
 
 ## 5. The game page video
-1. Copy `library/Motion-FX-Agent/video-tools/page-video/shots.example.txt` and list the takes, best moment first.
+1. Copy `library/areas/motion-fx/video-tools/page-video/shots.example.txt` and list the takes, best moment first.
 2. Sync-Agent records each take on the owner's PC (`video-tools/recording-tips.md`): real gameplay, no text, no tips
    or other players' names in frame.
 3. `video-tools/page-video/cut.sh RAW_DIR shots.txt` makes the 20 second 1920x1080 cut. The owner uploads it.
@@ -84,7 +84,7 @@ Only on the owner's word. Check the build you want is already published, then ru
 a minute after, and tell the owner both.
 
 ## 10. Ending a game, and moving the project
-- **Ending:** `library/Growth-Agent/playbooks/wind-down.md` (one last seasonal update, one restart at most, remove
+- **Ending:** `library/areas/growth/playbooks/wind-down.md` (one last seasonal update, one restart at most, remove
   unfinished work, stop away notifications, fixes only).
-- **Moving or rebuilding the Claude project:** `library/Setup/6-moving-or-rebuilding.md` (write a handoff file,
+- **Moving or rebuilding the Claude project:** `library/coordinator/new-project.md` (write a handoff file,
   rebuild from it in about 15 minutes, check the copy byte for byte, then clean the library).

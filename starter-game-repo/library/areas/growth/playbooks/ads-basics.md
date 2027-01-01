@@ -48,7 +48,7 @@ Starting rules of thumb from a first game (replace with your own once you have d
 - Log the day every campaign starts, stops or changes beside the benchmark.
 
 ## What Growth does and does not do
-- Does: read the tables when asked, recommend which ads to cut or copy, brief Model-Agent on new pictures.
+- Does: read the tables when asked, recommend which ads to cut or copy, brief a model thread on new pictures.
 - Does not: spend, change a budget, start or stop a campaign, or report on ads the owner did not ask about.
 - Spend and results are money numbers. They stay in the private library.
 

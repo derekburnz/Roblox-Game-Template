@@ -30,9 +30,9 @@ Deeper lists this one points to, read only when the PR touches that area: `remot
 - **Tests:** pure logic has a spec. A spec that only restates a constant is fine for a switch default, not as the only test of new logic.
 
 ## 4. Our project rules
-- **Switch:** a new feature adds its key to both `LiveFlags.KEYS` and `LiveFlags.OFF_BY_DEFAULT`, and its off path leaves the old behaviour exactly as it was. A switch that must stay off on dev has a line in `tools/opencloud/dev-switch-hold.txt`.
+- **Switch:** a new feature adds its own file in `src/shared/LiveFlagSwitches/` (off by default) with its go-live file and code-map line, and its off path leaves the old behaviour exactly as it was. A switch that must stay off on dev has a line in `tools/opencloud/dev-switch-hold.txt`.
 - **One switch PR armed at a time.** The next one merges main right before it is armed.
-- **Hot shared files** (`LiveFlags.luau`, `Remotes.luau`, toast and HUD modules): only the feature's own lines, unless the PR is a small one of its own.
+- **Hot shared files** (`Remotes.luau`, toast and HUD modules): only the feature's own lines, unless the PR is a small one of its own.
 - **Young audience:** odds always shown, no fake timers or pressure copy, players tap steps themselves, no menu opens by itself.
 - **Models:** no `Script`, `LocalScript` or `Source` in an added `.model.json`; uploads owned by the game's owner (the group, when a group owns it); pivots and seats checked with the asset tools.
 - **Public repo:** no player names, user ids, sales numbers or keys anywhere in the diff.

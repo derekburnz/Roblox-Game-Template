@@ -57,3 +57,4 @@ Each issue filed names real files and its Read first; each Studio item is report
 - `status.md`: the live state (template `library/_templates/status.md`).
 - `studio-pc.md`: the PC's layout, how to build and open a test place, what Studio cannot show.
 - `library-and-sync.md`: how the library and the memory copy are kept.
+- `studio-tools/qaWalk.luau`: the walk helper for Studio tests (skill `studio-test-movement`). QA only, never shipped in the game.

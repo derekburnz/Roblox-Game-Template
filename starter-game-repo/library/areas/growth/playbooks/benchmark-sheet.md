@@ -1,6 +1,6 @@
 # Playbook: the benchmark sheet (template)
 
-A benchmark is a clean before and after: one start minute, a set of before numbers, lines to beat written in advance and a schedule of reads. Copy this file to `library/Growth-Agent/benchmark-sheet.md` and fill it in. Every blank is `____`.
+A benchmark is a clean before and after: one start minute, a set of before numbers, lines to beat written in advance and a schedule of reads. Copy this file to `the benchmark sheet in the shared folder` and fill it in. Every blank is `____`.
 
 Why: when dozens of changes land in the same days, no single number can be credited to any of them. A benchmark draws one line and reads both sides of it.
 

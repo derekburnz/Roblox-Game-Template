@@ -26,7 +26,7 @@ The owner makes the call; this file is how to carry it out.
 6. **Drop the reads that no longer matter.** Cancel scheduled Home tests, go/no-go reads and daily ad reads. Keep one
    final baseline read of every stat (Home recommendation players first), saved in the library.
 7. **Fixes only.** Bugs that hurt players still get fixed and published silently. No new features, no new switches.
-8. **Hand it off.** Update the library: the handoff file (see `library/Setup/6-moving-or-rebuilding.md`), each
+8. **Hand it off.** Update the library: the handoff file (see `library/coordinator/new-project.md`), each
    thread's context file, memory and instructions, so the game can be picked up again later.
 
 ## Worked example (the first game made with this template)

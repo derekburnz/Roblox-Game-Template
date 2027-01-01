@@ -56,4 +56,4 @@ When the overall funnel shows a big drop, add a detail funnel of about twenty st
 - Check the funnel still matches the game after any change to the start. A removed step leaves a hole that looks like a cliff.
 
 ## Handing a funnel to the engineer
-Write a table: step number, step name, exactly when it fires, whether it is logged today. Add the side events with their fields. Open one issue for Gameplay-Engineer and ask for the funnel name to be new if any step changed.
+Write a table: step number, step name, exactly when it fires, whether it is logged today. Add the side events with their fields. Open one issue for a gameplay thread and ask for the funnel name to be new if any step changed.
