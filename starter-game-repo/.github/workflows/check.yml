@@ -49,6 +49,53 @@ jobs:
         working-directory: ${{ env.GAME_DIR }}
         run: bash ./check.sh
 
+      # Selene's Roblox list (roblox.yml) cannot be fetched from a cloud thread (its downloader does not trust the
+      # proxy's certificate), so main's copy is kept: as this artifact, then as a release asset (job keep-selene-std).
+      - name: Write Selene's Roblox list into the game folder
+        if: github.event_name == 'push'
+        continue-on-error: true # a helper file: a failed fetch must never turn main red or hold the dev publish
+        working-directory: ${{ env.GAME_DIR }}
+        run: selene generate-roblox-std
+
+      - name: Keep Selene's Roblox list for cloud threads
+        if: github.event_name == 'push'
+        uses: actions/upload-artifact@v4
+        with:
+          name: selene-roblox-std
+          path: ${{ env.GAME_DIR }}/roblox.yml
+          retention-days: 30
+          if-no-files-found: warn
+
+  # Copies main's roblox.yml to the release selene-std, where tools/prepush.sh downloads it (a cloud thread cannot
+  # reach run artifacts' storage, but it can reach release downloads). Not a required check, and it can never turn
+  # main red or hold the dev publish: every failure here is ignored.
+  keep-selene-std:
+    name: Keep Selene's Roblox list for cloud threads
+    if: github.event_name == 'push'
+    needs: gate
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    continue-on-error: true
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          name: selene-roblox-std
+
+      - name: Upload it to the release selene-std
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          [ -s roblox.yml ] || { echo "no roblox.yml this run"; exit 0; }
+          gh release view selene-std >/dev/null 2>&1 || gh release create selene-std --prerelease --latest=false \
+            --target "$GITHUB_SHA" --title "Selene Roblox list (tooling, not a game release)" \
+            --notes "Selene's roblox.yml from main's last check run, for tools/prepush.sh on cloud threads. Replaced on every push to main."
+          gh release upload selene-std roblox.yml --clobber
+
   tests:
     # Required too (docs/setup-guide.md step 9). Never rename it without changing the ruleset with it.
     name: Unit tests, strict types, UI gate
@@ -73,6 +120,47 @@ jobs:
 
       - name: Unit tests (tests/specs)
         run: node run-tests.mjs
+
+      # The switch script against a pretend Open Cloud: new-on, compare, the go-ahead a live change needs.
+      - name: Switch script test
+        working-directory: ${{ env.GAME_DIR }}/tools/opencloud
+        run: node flags-test.mjs
+
+      # The merge script (.github/scripts/automerge.sh) merges an upload gate pull request and a documents pull
+      # request with nobody pressing anything, so its rules run against a pretend GitHub with every case that must
+      # not merge.
+      - name: The automerge rules merge only what they should
+        working-directory: ${{ github.workspace }}
+        run: bash "$GAME_DIR/tools/automerge-test.sh"
+
+      - name: The labels file is one GitHub takes
+        working-directory: ${{ github.workspace }}
+        run: python3 -I .github/scripts/labels-check.py
+
+      # The library's own checks, the same five prepush.sh runs: every link resolves, every area guide keeps its
+      # shape, every skill, script and workflow has its row, every vault page is wired. walk.py runs with --kit, so
+      # a fill-in mark still open does not turn a run red (setup is done when it passes without --kit).
+      - name: Library checks (links, guides, skills list, tools list, vault pages)
+        working-directory: ${{ github.workspace }}
+        run: |
+          python3 -I library/_tools/links.py . --skip docs games assets
+          python3 -I library/_tools/walk.py --kit
+          python3 -I library/_tools/skills.py
+          python3 -I library/_tools/tools.py
+          python3 -I library/_tools/vault.py selftest
+
+      # The repeat mistakes a script can catch (library/vault/checks.md), on the files this pull request changes:
+      # the merge commit against its first parent, which is main. The self test runs on every event so the rules
+      # themselves stay right.
+      - name: Vault checks a script can catch
+        working-directory: ${{ github.workspace }}
+        run: |
+          bash "$GAME_DIR/tools/vault-checks.sh" --selftest
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            # the merge commit with both parents, by sha
+            git fetch -q --depth=2 origin "$GITHUB_SHA"
+            bash "$GAME_DIR/tools/vault-checks.sh" HEAD^1 HEAD
+          fi
 
       - name: UI gate on desktop, laptop and phone
         run: node uigate.mjs --out "$RUNNER_TEMP/uigate"

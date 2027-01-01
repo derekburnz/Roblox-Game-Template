@@ -74,3 +74,40 @@ Then ask:
 - A visible change has a before and after picture or an HTML mockup saved in the repo or the shared folder, and the pull request says what to look at in Studio.
 - The pull request quotes the owner's words for the ask it answers.
 - A change to the tutorial or first session sits behind an off switch.
+
+## 8. Fixing an existing screen
+Look before you rebuild:
+- Check for a second copy of the same gui, connections made twice, wrong `DisplayOrder` or `ZIndex`, a wrong `AnchorPoint`, `AutomaticSize` fighting a fixed size, stretched images, two tweens on one thing, and a hidden frame still eating presses.
+- Before renaming or moving an instance, search the code for its name (`WaitForChild`, `FindFirstChild`, tags, attributes). Do not break code to tidy the tree.
+- Fix the cause (anchor, layout, padding, constraints), not one more offset that only suits one screen size.
+- Order: what works today, structure, fit on every device, look, motion, input, then replay the game around it. Do not decorate a broken layout.
+
+## 9. Easy for little kids
+Many players cannot read yet. Run this on every screen, card and hint before sign off. A "no" is a finding.
+1. **Cover the words.** With every word hidden, can a child still tell what each button does and what each reward is? Every action, bonus and reward has its own picture.
+2. **One thing to press.** Each screen has one main button, bigger and brighter than the rest. Closing is always the same X in the same corner.
+3. **Digits over words.** Amounts are a picture with a number ("x5", "+10%"), never a sentence. Time is "30 min", not "half an hour".
+4. **Colour is never the only sign.** Each state also differs by shape, size, a tick, a lock or a tag (today, next, done; owned, locked).
+5. **Big enough for small hands.** Taps are 44 real px or more with 8 px between them; nothing to press sits under the thumbs' resting spots or at the very edge.
+6. **Show the action.** A hint shows a finger doing the thing on the spot (press, hold, rub, drag), then gets out of the way the moment the player touches.
+7. **No reading to recover.** A mistake never needs a sentence to fix: the wrong tap does nothing bad, and anything taken by mistake can be put back.
+8. **No tricks.** No timers that rush a buy, no button that swaps places, no "are you sure you want to miss out". Odds show before any paid random item.
+9. **Same picture, same meaning.** A coin, a crate or a tick looks the same everywhere. A new picture is checked against the ones the game already has first.
+10. **Motion and sound can be turned down** and nothing is told by sound or flashing alone.
+
+## 10. Clear at a glance
+Learned the hard way in the first game: its owner could not tell what half the pieces of two event windows were ("not sure what +50 or the calendar buttons are for"). Pictures first (section 9) never means pictures alone: every piece must also say what it is. Run this on every window before sign off, on a picture of it, as a player who has never seen it.
+1. **Name every thing.** A picture, number or chip with no name beside it is a riddle ("+50", a calendar, "Epic+ 12%"). Give each thing its name and one plain line of what it is.
+2. **Buttons say their action.** A button holds a verb or a price: Open, Take, Buy, Odds, Back. A bare picture button is fine only for the X and the standard top row icons.
+3. **Doors look like doors.** A way into another window is a titled card with a big Open button, never a lone picture tile.
+4. **Balance in the top right corner.** A window where a currency is spent shows the player's amount in its top right, under the X.
+5. **Dates and timers top left,** small, under the title, never in the middle of a row of buttons.
+6. **One card per thing, the same shape.** Offers share one card layout: picture on the left, name and line in the middle, buttons on the right. The most important card is first and biggest.
+7. **Every section of the window is as clear as the top.** Lower sections get a title and their own card; no loose rows of chips and prices.
+8. **Odds read like a table.** The odds button says "Odds". The odds page is dark words on light cards, one card per rarity with its colour as the head, the item on the left and its chance on the right.
+9. **Dark ink on light cards.** Body lines on a pale card are dark; outlined white is for titles and buttons.
+
+**How to look:** render the window's gate scene and read the picture, do not judge from code: `node uigate.mjs --out <folder>` in `games/<game-slug>/tools/cloudcheck` writes a picture per scene and size. Check the desktop, a tablet and the shortest phone, and add a scene that scrolls to the lower sections.
+
+## 11. Device check in Studio
+The UI gate shows layout; Studio shows the real thing. The thread that built the change runs the check in its own Remote Control session on the PC (`library/_shared/rules.md` section 6), with the device simulator set from Lua: a phone, a tablet, a console and a desktop size. The simulator sets the screen size and the graphics level only, not a phone's speed or its touch input. The captures go on the PR.

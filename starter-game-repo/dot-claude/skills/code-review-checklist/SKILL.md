@@ -5,7 +5,7 @@ description: Review-QA's checklist for any game pull request: severity scale, wh
 
 # Code review checklist
 
-The one list Review-QA (and the `luau-reviewer` helper) works through on every pull request. The severity scale and parts of the Roblox checks are adapted in our words from EL4CTEO/roblox-skills `roblox-code-review` (MIT, `LICENSE-el4cteo`); the rest is our own rules from `CLAUDE.md`. the owner added it on 2026-12-05 (issue 1803, item 1).
+The one list Review-QA (and the `luau-reviewer` helper) works through on every pull request. The severity scale and parts of the Roblox checks are adapted in our words from EL4CTEO/roblox-skills `roblox-code-review` (MIT, `LICENSE-el4cteo`); the rest is our own rules from `CLAUDE.md`.
 
 Deeper lists this one points to, read only when the PR touches that area: `remote-security-checklist` (remotes, saves, text), `monetization-policy` (anything bought), `ui-review` (screens), `asset-pipeline` (models), `roblox-dev-skill/references/security-hardening.md` (exploit patterns, only for a new remote or a purchase). Do not run a second full security pass on top of this one.
 
@@ -30,9 +30,9 @@ Deeper lists this one points to, read only when the PR touches that area: `remot
 - **Tests:** pure logic has a spec. A spec that only restates a constant is fine for a switch default, not as the only test of new logic.
 
 ## 4. Our project rules
-- **Switch:** a new feature adds its key to both `LiveFlags.KEYS` and `LiveFlags.OFF_BY_DEFAULT`, and its off path leaves the old behaviour exactly as it was. A switch that must stay off on dev has a line in `tools/opencloud/dev-switch-hold.txt`.
+- **Switch:** a new feature adds its own file in `src/shared/LiveFlagSwitches/` (off by default) with its go-live file and code-map line, and its off path leaves the old behaviour exactly as it was. A switch that must stay off on dev has a line in `tools/opencloud/dev-switch-hold.txt`.
 - **One switch PR armed at a time.** The next one merges main right before it is armed.
-- **Hot shared files** (`LiveFlags.luau`, `Remotes.luau`, toast and HUD modules): only the feature's own lines, unless the PR is a small one of its own.
+- **Hot shared files** (`Remotes.luau`, toast and HUD modules): only the feature's own lines, unless the PR is a small one of its own.
 - **Young audience:** odds always shown, no fake timers or pressure copy, players tap steps themselves, no menu opens by itself.
 - **Models:** no `Script`, `LocalScript` or `Source` in an added `.model.json`; uploads owned by the game's owner (the group, when a group owns it); pivots and seats checked with the asset tools.
 - **Public repo:** no player names, user ids, sales numbers or keys anywhere in the diff.
@@ -48,7 +48,7 @@ Findings: <severity, file:line, what goes wrong for a player, the fix> (none for
 
 Restart: <none needed | needed, and why>
 QoL: <what the player notices>
-Sync test (dev, <switch> on): <steps Sync-Agent runs in Studio and what to expect, including no console errors>
+Sync test (dev, <switch> on): <steps the author runs in Studio and what to expect, including no console errors>
 ```
 
-On PASS or SAME_CODE, arm auto-merge with a merge commit (`gh api -X PUT repos/<owner>/<game-repo>/pulls/N/ccr/auto_merge -f merge_method=MERGE`). If GitHub answers that the PR is already clean, merge it at the reviewed sha instead. Skip PRs labelled `on-hold`. Then send Sync-Agent the Sync test line and tell the author.
+On PASS or SAME_CODE, arm auto-merge with a merge commit (`gh api -X PUT repos/<owner>/<game-repo>/pulls/N/ccr/auto_merge -f merge_method=MERGE`). If GitHub answers that the PR is already clean, merge it at the reviewed sha instead. Skip PRs labelled `on-hold`. Then tell the author, with the Sync test line: the author runs it.

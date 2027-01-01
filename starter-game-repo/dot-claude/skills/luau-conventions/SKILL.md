@@ -147,7 +147,7 @@ Argument contracts live in a comment above each name and in `Guard.luau` as type
 - `Config.luau`: tuning numbers grouped by system (`Config.Shop.RefreshSeconds`). Numbers come from `docs/design/<game-slug>/tuning.md`; keep the doc and the file in sync.
 - `Catalog.luau`: every purchasable or collectable thing with a stable string id (`"upgrade_speed_2"`). Ids never change once a profile has saved them.
 - `Types.luau`: `export type` for profiles and game objects. The client receives trimmed copies, never the server record.
-- `LiveFlags.luau`: the live switches. Wrap a new feature in `LiveFlags.isOn("name")` (see merge-and-publish section 3).
+- `LiveFlags.luau` and the folder `LiveFlagSwitches/`: the live switches, one file each. Wrap a new feature in `LiveFlags.isOn("name")`; on a client, wait with `LiveFlags.waitReady()` before the first read (see merge-and-publish section 3).
 
 ## 8. Client controllers and UI
 - Controllers hold client state and expose signals and getters. UI modules subscribe; UI never fires remotes directly.
@@ -168,6 +168,12 @@ end
 - Layouts via `UIListLayout` or `UIGridLayout`, sizes in `UDim2.fromScale` with `UIAspectRatioConstraint` or `UISizeConstraint`, never pixel offsets alone.
 
 ## 9. Style and comments
+- **Look before you write.** Before a new function or module, ask in this order: is it needed at all, is it here already (`library/_shared/code-map.md`, a grep of `src/`), does Roblox do it. Then write the least that works. A helper two files need goes in a shared module, not in both: in the first game 21 files each had their own screen width helper, and a notch fix reached one of them. Never save lines on remote checks, saves or error handling.
+- **Load skills `ponytail` and `karpathy-guidelines` before you write code,** Ponytail at its normal level, never ultra. Where they and the house rules differ, the house rules win:
+  - A live switch, its go-live file and its code-map line are required, not extra options (`CLAUDE.md` rule 16).
+  - Tests, Proof lines and end reports follow `library/_shared/rules.md` section 2, not Ponytail's reply format.
+  - What the owner asked for is never cut or argued down. Name a smaller way in the PR and build theirs.
+  - Karpathy says stop and ask when unsure. Here you take the pick you would recommend, write the assumption in the PR and go on (`library/_shared/rules.md` section 1).
 - StyLua formats; do not argue with it. Tabs, 100 columns, double quotes.
 - Comment the why, not the what. A one-line header per file; a short comment above any validation branch explaining the exploit it blocks.
 - No globals, no `wait()` (use `task.wait()`), no `spawn()` (use `task.spawn` or `task.defer`), no `Instance.new` with a parent argument.
@@ -179,6 +185,7 @@ end
 - **CI's luau-lsp is stricter than a quick local check.** Type a value read from a table before comparing it with nil (`local x: T? = map[key]`), annotate the result of an if-expression before looping over it, and use `local _, x = f()` rather than assigning to a bare `_`.
 - **Selene fails the job on any warning.** An unused `local X = require(...)` left behind after moving code is the usual cause.
 - **StyLua** runs from `games/<game-slug>` with `--respect-ignores`, never from the repo root, or it reformats vendored files.
+- **Is an API current?** Look first at Roblox's own lists: the retired APIs at `https://create.roblox.com/docs/reference/engine/deprecated.md` and the newest features at `https://create.roblox.com/docs/latest-features.json`. Then check skill `roblox-dev-skill`. A fact from memory or from a skill can be weeks old, because Roblox ships roughly every week.
 - **Deferred signals:** code that connects to a property change right after changing the property should survive handlers running later. Do not rely on a handler firing synchronously.
 
 ## 11. Done gate

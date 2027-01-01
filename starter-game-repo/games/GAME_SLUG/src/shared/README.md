@@ -2,7 +2,7 @@
 
 Visible to both server and client (it becomes `ReplicatedStorage.Shared`). Nothing secret goes here.
 
-- `LiveFlags.luau`: the live on/off switches. Read a switch with `LiveFlags.isOn("name")`.
+- `LiveFlags.luau` and `LiveFlagSwitches/`: the live on/off switches, one file per switch (copy `exampleFeature.luau`). Read a switch with `LiveFlags.isOn("name")`; a client waits with `LiveFlags.waitReady()` first.
 - `Remotes.luau`: the one list of remotes, each with its arguments and what the server checks.
 - `SaveSchema.luau`: what a save holds, its `VERSION` and the migrations. Read its header before adding a field.
 - `TelemetryRules.luau`, `RestartNotice.luau`: the pure rules behind `Telemetry` and the restart countdown.

@@ -10,6 +10,11 @@ name: asset-permissions
 on:
   workflow_dispatch:
     inputs:
+      target:
+        description: "Which experience gets Use permission: dev first, then live after the build is there"
+        type: choice
+        options: [dev, live]
+        default: dev
       action:
         description: "list | grant (grant: Use permission for the experience on every id the game uses)"
         type: choice
@@ -39,7 +44,7 @@ jobs:
     timeout-minutes: 5
     env:
       ROBLOX_PUBLISH_KEY: ${{ secrets.ROBLOX_GROUP_KEY || secrets.ROBLOX_PUBLISH_KEY }}
-      ROBLOX_UNIVERSE_ID: ${{ vars.ROBLOX_UNIVERSE_ID }}
+      ROBLOX_UNIVERSE_ID: ${{ inputs.target == 'live' && vars.ROBLOX_UNIVERSE_ID || vars.ROBLOX_DEV_UNIVERSE_ID }}
       ACTION: ${{ inputs.action }}
       SUBJECT_TYPE: ${{ inputs.subject_type }}
       SUBJECT_ID: ${{ inputs.subject_id }}

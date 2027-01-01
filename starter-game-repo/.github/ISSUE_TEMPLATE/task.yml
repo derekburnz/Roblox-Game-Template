@@ -1,45 +1,100 @@
-# One open request (a fix, a feature, a picture, a setting). Every ask becomes one of these, so nothing lives
-# only in a chat. Add the area label (ui, animation, gameplay, model, sound, vfx, store-art, tools, qa, design)
-# and needs-owner when it waits on the owner. To take it: add the claim label and comment who is on it.
-# The pull request that finishes it says "Closes" plus the issue number.
+# A build or fix: one small change for one fresh thread, done in a day (AGENTS.md). Short issues that name the files
+# and say what done means are finished more often. The coordinator files
+# most of these through the API with the same headings (library/_templates/issue.md). The area dropdown becomes the
+# label by itself (issue-labels.yml). The pull request that finishes it says "Closes" plus the issue number.
 name: Task
-description: An open request with what was asked, where it stands and how to tell it is done
+description: Build or fix one thing. Name the files and say what done means.
+labels: [task]
 body:
-  - type: textarea
-    id: asked
+  - type: input
+    id: goal
     attributes:
-      label: What was asked
-      description: The owner's words (quote them, with the date) or the spec section it comes from. Screenshots are welcome.
+      label: Goal
+      description: One line, what a player sees or what changes.
     validations:
       required: true
   - type: dropdown
     id: area
     attributes:
       label: Area
-      description: Pick the one that owns most of the work, and add the same label to the issue.
-      options: [ui, animation, gameplay, model, sound, vfx, store-art, tools, qa, design]
+      description: The one area that owns most of the work. It becomes the label.
+      options: [gameplay, ui, design, tools, model, store-art, vfx, animation, sound, growth, qa]
     validations:
       required: true
   - type: textarea
-    id: details
+    id: files
     attributes:
-      label: Details and done when
-      description: What to change, the real game values or files involved, and how to check it is done.
+      label: Files
+      description: Exact paths, one per line. The thread opens only these (plus what they require).
+      render: text
     validations:
       required: true
   - type: textarea
-    id: state
+    id: steps
     attributes:
-      label: Where it stands
-      description: What is already done (pull requests, files), what it waits on and the next step.
+      label: Steps
+      description: The direction and a few concrete steps, with real values (Config keys, numbers). Link a spec once instead of pasting it.
+    validations:
+      required: true
+  - type: textarea
+    id: done
+    attributes:
+      label: Done means
+      description: Tick boxes Review-QA ticks, for example "- [ ] the bubble button fits on a small phone".
+      value: |
+        - [ ] 
+    validations:
+      required: true
+  - type: textarea
+    id: check
+    attributes:
+      label: How to check on dev
+      description: What Review-QA or the thread does in the dev game to see it works.
+    validations:
+      required: true
+  - type: dropdown
+    id: simple
+    attributes:
+      label: Simple
+      description: "Size. yes: a text, number, colour or one-file fix. no: normal."
+      options: ["no", "yes"]
+    validations:
+      required: true
+  - type: dropdown
+    id: switch
+    attributes:
+      label: Needs a live switch
+      description: Every new feature and every first-session change ships behind an off switch (CLAUDE.md rule 16).
+      options: ["no", "yes"]
+  - type: textarea
+    id: asked
+    attributes:
+      label: Owner's words
+      description: Quote them with the date, if this came from the owner.
+  - type: textarea
+    id: skills
+    attributes:
+      label: Read first
+      description: Exact skills and CONTEXT files the thread reads, from the area's CONTEXT.md, for example "areas/ui/CONTEXT.md; skills ui-review, roblox-gui; library/areas/design/tutorial.md". The thread reads these and nothing else.
+    validations:
+      required: true
+  - type: textarea
+    id: look
+    attributes:
+      label: Look skills
+      description: "REQUIRED on every look issue (area model, store-art, ui, vfx, animation, or a design spec of a look): name the skills and tools the thread must use so the result is clean (rules.md section 8). Model and store-art: the whole Blender skill package from EL4CTEO/blender-skills (blender-core, blender-asset-qa, blender-game-optimization, blender-retopology-uv, blender-export-pipelines, blender-to-roblox) plus asset-pipeline. UI: ui-review, roblox-gui, roblox-ui-genre-studs, plus the Blender package for icons and portraits. Vfx and animation: animation-vfx plus blender-core for rigs. Design: concept-visuals and ui-review. Not a look issue: write none."
+      value: "none"
+    validations:
+      required: true
+  - type: input
+    id: related
+    attributes:
+      label: Related issues
+      description: Issue numbers this depends on or touches the same files as, or "none".
+    validations:
+      required: true
   - type: input
     id: credit
     attributes:
       label: Credit (only when this came from a player's feedback)
-      description: "A report key only. Never a username, display name or user id if this repo is public."
-  - type: textarea
-    id: files
-    attributes:
-      label: Folders and files
-      description: One per line.
-      render: text
+      description: "A report key only. Never a username, display name or user id: this repo is public."

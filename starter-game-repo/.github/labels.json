@@ -13,6 +13,14 @@
     { "name": "needs-owner", "color": "d93f0b", "description": "Waits on the owner: an OK, their PC or a Roblox account step" },
     { "name": "claim", "color": "fef2c0", "description": "Someone is working on this; the comment says who" },
     { "name": "on-hold", "color": "bfbfbf", "description": "Parked by the owner; not being worked and never auto-merged" },
-    { "name": "automerge", "color": "0e8a16", "description": "Fallback when GitHub refuses native auto-merge: the automerge workflow merges once both checks pass" }
+    { "name": "automerge", "color": "0e8a16", "description": "Fallback when GitHub refuses native auto-merge: the automerge workflow merges once both checks pass" },
+    { "name": "double-claim", "color": "b60205", "description": "May be worked twice: two claims, or two pull requests that close it (set by the claims workflow)" },
+    { "name": "template", "color": "5319e7", "description": "Problem with the starter template (library/)" },
+    { "name": "launch-blocker", "color": "b60205", "description": "Must be done for the first playable launch build" },
+    { "name": "growth", "color": "c5def5", "description": "Stats, funnels, store copy, go-live list, social video (docs/growth)" },
+    { "name": "task", "color": "ededed", "description": "A build or fix (Task form)" },
+    { "name": "bug", "color": "d73a4a", "description": "Something in the game does not work as it should (Bug form)" },
+    { "name": "research", "color": "c2e0c6", "description": "A question to answer before building (Research form)" },
+    { "name": "simple", "color": "e4e669", "description": "A text, number, colour or one-file fix" }
   ]
 }

@@ -1,15 +1,25 @@
 # Restart every running server onto the newest published version, without publishing.
-# A restart disconnects every player, so start this only when the owner says so in their own words.
+# A restart disconnects every player, so it runs only with the owner's own fresh words for this restart, written in
+# owner_go_ahead. Standing words never cover a restart. The dev experience needs none.
 # With warn_players on (the default), every server first shows its players a countdown (10 and 2 minutes, 30 seconds,
 # then now; tools/opencloud/restart-countdown.sh and src/server/Services/RestartNoticeService.luau), which adds the
 # countdown's length to the run. Without the messaging permission on the key the countdown is skipped with a warning.
 # Needs: secret ROBLOX_PUBLISH_KEY with universe Write (and universe-messaging-service:publish for the countdown),
-# variable ROBLOX_UNIVERSE_ID (docs/setup-guide.md step 8).
+# variables ROBLOX_UNIVERSE_ID (live) and ROBLOX_DEV_UNIVERSE_ID (dev) (docs/setup-guide.md step 8).
 name: restart-servers
 
 on:
   workflow_dispatch:
     inputs:
+      target:
+        description: "dev: the dev experience (the default). live: the real game, which disconnects every player"
+        type: choice
+        options: [dev, live]
+        default: dev
+      owner_go_ahead:
+        description: "Live only: the owner's own fresh words for THIS restart. Empty on a live run stops before anything happens"
+        type: string
+        default: ""
       warn_players:
         description: "Warn every server first with an in-game countdown (adds its length, 10 minutes by default)"
         type: boolean
@@ -28,7 +38,7 @@ concurrency:
 
 env:
   GAME_DIR: games/GAME_SLUG
-  UNIVERSE_ID: ${{ vars.ROBLOX_UNIVERSE_ID }}
+  UNIVERSE_ID: ${{ inputs.target == 'live' && vars.ROBLOX_UNIVERSE_ID || vars.ROBLOX_DEV_UNIVERSE_ID }}
 
 jobs:
   restart:
@@ -43,11 +53,21 @@ jobs:
     steps:
       - uses: actions/checkout@v5
 
-      - name: Check the key and the experience id are set
+      - name: Check the key, the experience id and the owner's words
+        env:
+          TARGET: ${{ inputs.target }}
+          GO_AHEAD: ${{ inputs.owner_go_ahead }}
         run: |
           if [ -z "$ROBLOX_PUBLISH_KEY" ] || [ -z "$UNIVERSE_ID" ]; then
-            echo "::error::Set the secret ROBLOX_PUBLISH_KEY and the variable ROBLOX_UNIVERSE_ID. Steps: docs/setup-guide.md step 8."
+            echo "::error::Set the secret ROBLOX_PUBLISH_KEY and the variables ROBLOX_UNIVERSE_ID and ROBLOX_DEV_UNIVERSE_ID. Steps: docs/setup-guide.md step 8."
             exit 1
+          fi
+          if [ "$TARGET" = live ]; then
+            if [ -z "$(printf '%s' "$GO_AHEAD" | tr -d '[:space:]')" ]; then
+              echo "::error::A live restart needs owner_go_ahead: the owner's own fresh words for this restart. Nothing was restarted."
+              exit 1
+            fi
+            echo "- Owner's go-ahead, as written on this run: $(printf '%s' "$GO_AHEAD" | tr -d '`<>|\r\n' | cut -c1-300)" >> "$GITHUB_STEP_SUMMARY"
           fi
 
       - name: Warn players in game

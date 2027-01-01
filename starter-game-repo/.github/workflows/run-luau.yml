@@ -8,6 +8,11 @@ name: run-luau
 on:
   workflow_dispatch:
     inputs:
+      target:
+        description: "Which experience to run in: dev (the default) or live"
+        type: choice
+        options: [dev, live]
+        default: dev
       script:
         description: "File name in games/GAME_SLUG/tools/opencloud/, for example Smoke.luau or LeaderboardCheck.luau"
         required: true
@@ -29,8 +34,8 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  UNIVERSE_ID: ${{ vars.ROBLOX_UNIVERSE_ID }}
-  PLACE_ID: ${{ vars.ROBLOX_PLACE_ID }}
+  UNIVERSE_ID: ${{ inputs.target == 'live' && vars.ROBLOX_UNIVERSE_ID || vars.ROBLOX_DEV_UNIVERSE_ID }}
+  PLACE_ID: ${{ inputs.target == 'live' && vars.ROBLOX_PLACE_ID || vars.ROBLOX_DEV_PLACE_ID }}
 
 jobs:
   run:

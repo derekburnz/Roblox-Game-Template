@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Hard rules as a hook. Claude Code runs this before every Bash command in a session that loads this
 # repo's .claude/settings.json, and a command it refuses does not run. It covers the rules that must never be
-# skipped by accident (CLAUDE.md rule 17 and "Known traps"):
+# skipped by accident (CLAUDE.md "Never" and rule 17):
 #   1. no force push, and no push with --no-verify (which would skip the git push guard, tools/githooks/pre-push)
 #   2. no live publish, live switch change or live server restart without the owner's go-ahead
 #

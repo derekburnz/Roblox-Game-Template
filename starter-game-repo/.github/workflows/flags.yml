@@ -1,26 +1,35 @@
-# Read or change the live switches (src/shared/LiveFlags.luau), so a feature can be turned on or off in every
+# Read or change the live switches (src/shared/LiveFlagSwitches/), so a feature can be turned on or off in every
 # running server within about a minute, with no publish and no restart.
 # Start it from the Actions tab (flags > Run workflow) or from a thread. Run one at a time and read the job log
 # to confirm: "name = true (ON in every server)".
-# Needs: secret ROBLOX_PUBLISH_KEY with universe-datastores.objects:read, :create and :update,
-# variable ROBLOX_UNIVERSE_ID (docs/setup-guide.md step 8).
+# Needs: secret ROBLOX_PUBLISH_KEY with universe-datastores.objects:read, :create and :update on both experiences,
+# variables ROBLOX_UNIVERSE_ID (live) and ROBLOX_DEV_UNIVERSE_ID (dev) (docs/setup-guide.md step 8).
 name: flags
 
 on:
   workflow_dispatch:
     inputs:
-      action:
-        description: "show | set | clear (clear puts the switch back at its default)"
+      target:
+        description: "dev: the dev experience's switches. studio: what Studio playtests read. live: the real game's, only on the owner's word"
         type: choice
-        options: [show, set, clear]
+        options: [dev, studio, live]
+        default: dev
+      action:
+        description: "show | set | clear (back to its default) | compare (dev against live, read only) | new-show, new-on (dev and studio only: list or turn on every new switch)"
+        type: choice
+        options: [show, set, clear, compare, new-show, new-on]
         default: show
       key:
-        description: "Which switch (set and clear): a name in LiveFlags.KEYS"
+        description: "Which switch (set and clear): a file name in src/shared/LiveFlagSwitches/, or several split by commas"
         type: string
         default: ""
       value:
         description: "set only: true or false"
         required: false
+        default: ""
+      owner_go_ahead:
+        description: "Live only: the owner's own words that say this may happen (standing words from library/_shared/owner.md count). A live set or clear with this empty stops before it changes anything; show needs none"
+        type: string
         default: ""
 
 permissions:
@@ -33,7 +42,11 @@ concurrency:
 
 env:
   GAME_DIR: games/GAME_SLUG
-  UNIVERSE_ID: ${{ vars.ROBLOX_UNIVERSE_ID }}
+  # Switches live in each experience's own DataStore, so dev and live are set apart. Studio playtests of the dev
+  # place read the dev experience's store with "_dev" after its name. A dev run never falls back to the live id.
+  UNIVERSE_ID: ${{ inputs.target == 'live' && vars.ROBLOX_UNIVERSE_ID || vars.ROBLOX_DEV_UNIVERSE_ID }}
+  LIVE_UNIVERSE_ID: ${{ vars.ROBLOX_UNIVERSE_ID }}
+  DEV_UNIVERSE_ID: ${{ vars.ROBLOX_DEV_UNIVERSE_ID }}
 
 jobs:
   flags:
@@ -42,17 +55,53 @@ jobs:
     timeout-minutes: 5
     env:
       ROBLOX_PUBLISH_KEY: ${{ secrets.ROBLOX_PUBLISH_KEY }}
+      STORE_SUFFIX: ${{ inputs.target == 'studio' && '_dev' || '' }}
+      TARGET: ${{ inputs.target }}
       ACTION: ${{ inputs.action }}
       KEY: ${{ inputs.key }}
       VALUE: ${{ inputs.value }}
+      GO_AHEAD: ${{ inputs.owner_go_ahead }}
     steps:
       - uses: actions/checkout@v5
 
       - name: Read or change the switches
         working-directory: ${{ env.GAME_DIR }}
         run: |
+          if [ -z "$UNIVERSE_ID" ]; then
+            echo "::error::No experience id for $TARGET. Set ROBLOX_UNIVERSE_ID (live) and ROBLOX_DEV_UNIVERSE_ID (dev) (docs/setup-guide.md step 8)."
+            exit 1
+          fi
+          echo "Switches of the $TARGET experience ($UNIVERSE_ID)"
+          # A change to live's switches happens only on the owner's word, written on the run. Reading them (show,
+          # compare) and everything on dev needs none.
+          if [ "$TARGET" = live ] && [ "$ACTION" != show ] && [ "$ACTION" != compare ]; then
+            if [ -z "$(printf '%s' "$GO_AHEAD" | tr -d '[:space:]')" ]; then
+              echo "::error::Changing a live switch needs owner_go_ahead: the owner's own words that say so. Nothing was changed."
+              exit 1
+            fi
+            echo "- Owner's go-ahead, as written on this run: $(printf '%s' "$GO_AHEAD" | tr -d '`<>|\r\n' | cut -c1-300)" >> "$GITHUB_STEP_SUMMARY"
+          fi
           case "$ACTION" in
+          compare) STORE_SUFFIX="" bash tools/opencloud/flags.sh compare ;;
           show) bash tools/opencloud/flags.sh show ;;
-          set) bash tools/opencloud/flags.sh set "$KEY" "$VALUE" ;;
-          clear) bash tools/opencloud/flags.sh clear "$KEY" ;;
+          new-show | new-on)
+            # Never on live: live switches go on by name, on the owner's word. flags.sh refuses the live id too.
+            if [ "$TARGET" = live ]; then
+              echo "::error::$ACTION is for dev and studio only. On live, set each switch by name when the owner says so."
+              exit 1
+            fi
+            bash tools/opencloud/flags.sh "$ACTION"
+            ;;
+          set | clear)
+            IFS=',' read -ra keys <<< "$KEY"
+            for k in "${keys[@]}"; do
+              k=$(echo "$k" | tr -d '[:space:]')
+              [ -n "$k" ] || continue
+              if [ "$ACTION" = set ]; then
+                bash tools/opencloud/flags.sh set "$k" "$VALUE"
+              else
+                bash tools/opencloud/flags.sh clear "$k"
+              fi
+            done
+            ;;
           esac

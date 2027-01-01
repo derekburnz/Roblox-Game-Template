@@ -11,5 +11,29 @@
         ]
       }
     ]
+  },
+  "skillOverrides": {
+    "repeat-pass": "name-only",
+    "root-cause": "name-only",
+    "page-video": "name-only",
+    "concept-visuals": "name-only",
+    "devlog": "name-only",
+    "roblox-ui": "name-only",
+    "roblox-ui-genre-studs": "name-only",
+    "roblox-characters-animation": "name-only",
+    "roblox-audio": "name-only",
+    "roblox-mobile-playtest": "name-only",
+    "roblox-code-review": "name-only",
+    "roblox-release-operations": "name-only",
+    "roblox-doctor": "name-only",
+    "roblox-publishing-discovery": "name-only",
+    "roblox-analytics-instrumentation": "name-only",
+    "roblox-community-ops": "name-only",
+    "blender-core": "name-only",
+    "blender-asset-qa": "name-only",
+    "blender-game-optimization": "name-only",
+    "blender-retopology-uv": "name-only",
+    "blender-export-pipelines": "name-only",
+    "unslop": "name-only"
   }
 }

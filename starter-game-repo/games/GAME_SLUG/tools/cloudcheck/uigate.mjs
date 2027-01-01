@@ -48,6 +48,15 @@ const tree = buildTree(path.join(gameRoot, 'default.project.json'));
 const worldSource = fs.readFileSync(path.join(here, 'world-shim.luau'), 'utf8');
 const uiSource = fs.readFileSync(path.join(here, 'ui-shim.luau'), 'utf8');
 const scenesSource = fs.readFileSync(path.join(here, 'uigate-scenes.luau'), 'utf8');
+// one file per scene in uigate-scenes/, loaded in name order (UIGATE_SCENE_DIR swaps in another folder, for a test)
+const sceneFolder = process.env.UIGATE_SCENE_DIR ? path.resolve(process.env.UIGATE_SCENE_DIR) : path.join(here, 'uigate-scenes');
+const sceneFiles = fs.existsSync(sceneFolder)
+  ? fs
+      .readdirSync(sceneFolder)
+      .filter((name) => name.endsWith('.luau'))
+      .sort((a, b) => (a < b ? -1 : a > b ? 1 : 0))
+      .map((name) => [`uigate-scenes/${name}`, fs.readFileSync(path.join(sceneFolder, name), 'utf8')])
+  : [];
 
 // The state runs with its collector off (run-tests.mjs: the wasm collector can fault mid-run), so every scene's
 // garbage stayed until the end; by (2026-11-06) the desktop run's one state passed the wasm's memory ceiling
@@ -87,6 +96,11 @@ async function runProfile(profile) {
   // the scenes run with the game's globals (workspace, the virtual os.time), as a LocalScript would
   const env = world.rawGet('internals').rawGet('env');
   const scenes = lua.load(scenesSource, { name: 'uigate-scenes', environment: env }).call(ui)[0];
+  const helpers = scenes.rawGet('helpers').call()[0];
+  for (const [file, source] of sceneFiles) {
+    const entry = lua.load(source, { name: file, environment: env }).call(helpers)[0];
+    scenes.rawGet('add').call(file, entry);
+  }
   const fn = (name) => ui.rawGet(name);
   const run = (f, settle) => fn('run').call(f, settle);
   const takeErrors = () => {

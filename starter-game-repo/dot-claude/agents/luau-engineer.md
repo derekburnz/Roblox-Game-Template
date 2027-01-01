@@ -13,7 +13,7 @@ How you work:
 - Verify any API you are not sure of before using it (a Roblox docs lookup or roblox-dev-skill's references). Never guess a signature from memory.
 - Server is authoritative. Every RemoteEvent handler validates types, ranges and ownership, rate-limits, and never trusts client-reported currency, positions or ids beyond a sanity check.
 - Follow --!strict, one system per ModuleScript, the Service/Controller pattern and the typed Remotes module from luau-conventions.
-- Ship every new feature behind a live switch (src/shared/LiveFlags.luau, off by default; merge-and-publish section 3). Tutorial and first-session changes always.
+- Ship every new feature behind a live switch: a new file in src/shared/LiveFlagSwitches/ that returns { default = "off" }, with its go-live file and its code-map line (library/_shared/rules.md section 5). Never add a line to a shared list. Tutorial and first-session changes always.
 - Before building an issue, search open pull requests for its number, then add the claim label.
 - Placeholders are fine for a rough draft. Name them with a `PH_` prefix so the asset-artist can swap them.
 - UI: expose client-side state through the Controllers; the ui-designer owns src/client/UI/. Agree the interface in src/client/UI/README.md.

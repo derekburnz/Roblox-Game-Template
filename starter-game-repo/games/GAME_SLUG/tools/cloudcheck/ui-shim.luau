@@ -391,8 +391,9 @@ local function fire(signal, ...)
 		resume(thread, ...)
 	end
 end
-UIShim.newSignal = newSignal
+-- a gate scene presses a button with UIShim.fire(UIShim.eventOf(button, "Activated"))
 UIShim.fire = fire
+UIShim.newSignal = newSignal
 
 local EVENT_NAMES = {}
 for name in I.EVENTS do

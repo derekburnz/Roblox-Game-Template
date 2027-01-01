@@ -1,33 +1,59 @@
 # Publish the game to Roblox from GitHub, with no Studio window.
 #
-# By hand: Actions > publish > Run workflow (or a thread dispatches it). Published goes live for new servers;
-# Saved only adds a version to the place history.
-# Automatic: when the repo variable AUTO_PUBLISH is "true", the tip of main is published after every check
-# run on main that passes. So every merge ships, and only work that is ready to ship gets merged.
+# Dev first, then live on the owner's word:
+# - Automatic: when the repo variable AUTO_PUBLISH is "true", the tip of main is published to the DEV experience after
+#   every check run on main that passes. Automatic runs never touch the live place. One that finds only documents
+#   changed since the last dev publish (docs/, library/, .claude/, root *.md) ends green without publishing.
+# - Promote to live: Actions > publish > Run workflow with target "live", commit set to the full sha that was checked
+#   on dev (each dev publish prints it in its summary), and owner_go_ahead set to the owner's own words. Standing
+#   words recorded in library/_shared/owner.md count. A live run with no commit or no go-ahead stops before building.
+# - By hand to dev: target "dev" (the default).
+# Published goes live for new servers of that place; Saved only adds a version to the place history.
 #
-# A publish reaches NEW servers only. Running servers keep their version until they empty or are restarted.
-# Restarting disconnects players, so it happens only when the owner says so: tick restart_servers on a hand
-# run, or run restart-servers.yml. The repo variable AUTO_RESTART ("true") makes every automatic publish
-# restart the servers too; leave it unset unless the owner asks for that.
+# Hold: while the file .github/publish-hold is on main, every run (automatic or by hand) ends green without
+# publishing, with the file's words as the reason. Delete the file to publish again. Use it when the keys stop
+# working or the account is locked, so merges can go on with green checks.
 #
-# Needs: secret ROBLOX_PUBLISH_KEY, variables ROBLOX_UNIVERSE_ID and ROBLOX_PLACE_ID (docs/setup-guide.md step 8).
-# This is a minimal outline. Worth adding once the game has saves: an engine smoke test before going live
-# (Open Cloud Luau Execution). A restart from here first shows players the in-game countdown
-# (tools/opencloud/restart-countdown.sh).
+# A publish reaches NEW servers only. Running servers keep their version until they empty or are restarted. Nobody
+# waits for them. Restarting disconnects players, so on live it happens only on the owner's own fresh words for
+# that restart, through restart-servers.yml. A live run here with restart_servers ticked stops before it builds:
+# the standing words that allow a live publish never cover a restart. restart_servers works on dev only. Leave the
+# repo variable AUTO_RESTART unset.
+#
+# Needs: secret ROBLOX_PUBLISH_KEY with universe-places Write on both experiences, and the variables
+# ROBLOX_UNIVERSE_ID, ROBLOX_PLACE_ID (live) and ROBLOX_DEV_UNIVERSE_ID, ROBLOX_DEV_PLACE_ID (dev)
+# (docs/setup-guide.md step 8). A dev run with no dev ids fails: it never falls back to the live ids.
 name: publish
 
 on:
   workflow_dispatch:
     inputs:
+      target:
+        description: "dev: the dev experience (the default). live: the real game, only on the owner's word"
+        type: choice
+        options: [dev, live]
+        default: dev
+      commit:
+        description: "Which commit to build. Dev: empty is the tip of main. Live: required, the full sha checked on dev"
+        type: string
+        default: ""
       version_type:
         description: "Published goes live for players; Saved only adds a version to the place history"
         type: choice
         options: [Published, Saved]
         default: Published
       restart_servers:
-        description: "Also move running servers onto it. Only on the owner's say: it disconnects players"
+        description: "Dev only: also move running servers onto it. A live restart is restart-servers.yml, on the owner's fresh words"
         type: boolean
         default: false
+      new_switches:
+        description: "Dev only: also turn on switches that are new in dev, as an automatic publish does"
+        type: boolean
+        default: false
+      owner_go_ahead:
+        description: "Live only: the owner's own words that say this may happen. A live run with this empty stops before it does anything"
+        type: string
+        default: ""
   workflow_run:
     workflows: [check]
     types: [completed]
@@ -35,6 +61,7 @@ on:
 
 permissions:
   contents: read
+  actions: read # the documents-only skip reads the last dev publish's kept commit (a run artifact's name)
 
 # One publish at a time; a waiting run is never cancelled by a newer one.
 concurrency:
@@ -43,43 +70,147 @@ concurrency:
 
 env:
   GAME_DIR: games/GAME_SLUG
-  UNIVERSE_ID: ${{ vars.ROBLOX_UNIVERSE_ID }}
-  PLACE_ID: ${{ vars.ROBLOX_PLACE_ID }}
+  LIVE_UNIVERSE_ID: ${{ vars.ROBLOX_UNIVERSE_ID }}
+  LIVE_PLACE_ID: ${{ vars.ROBLOX_PLACE_ID }}
+  DEV_UNIVERSE_ID: ${{ vars.ROBLOX_DEV_UNIVERSE_ID }}
+  DEV_PLACE_ID: ${{ vars.ROBLOX_DEV_PLACE_ID }}
+  # Only a hand run can pick live; every automatic run goes to dev.
+  TARGET: ${{ github.event_name == 'workflow_dispatch' && inputs.target || 'dev' }}
 
 jobs:
+  hold:
+    name: Publish hold
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      held: ${{ steps.look.outputs.held }}
+      docs_only: ${{ steps.docs.outputs.docs_only }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: main
+          sparse-checkout: .github
+      - name: Look for .github/publish-hold
+        id: look
+        run: |
+          if [ -f .github/publish-hold ]; then
+            echo "held=true" >> "$GITHUB_OUTPUT"
+            {
+              echo "### Publish held"
+              echo
+              echo "No publish while .github/publish-hold is on main:"
+              echo
+              sed 's/^/> /' .github/publish-hold
+            } >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "held=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      # Automatic runs only: a merge that changed only documents (the list is .github/scripts/docs-paths.sh) since
+      # the last dev publish has nothing new to build, so the run ends green without publishing. Any doubt (no
+      # record of the last publish, GitHub not answering) publishes. A run by hand always publishes.
+      - name: Skip the automatic publish when only documents changed
+        id: docs
+        if: github.event_name == 'workflow_run' && steps.look.outputs.held != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if out=$(bash .github/scripts/docs-only-since-publish.sh); then
+            echo "docs_only=true" >> "$GITHUB_OUTPUT"
+            { echo "### No publish: only documents changed"; echo; echo "$out"; } >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "docs_only=false" >> "$GITHUB_OUTPUT"
+          fi
+          echo "$out"
+
   publish:
     name: Build with Rojo and upload
+    needs: hold
     if: >-
+      needs.hold.outputs.held != 'true' && needs.hold.outputs.docs_only != 'true' && (
       github.event_name == 'workflow_dispatch' ||
       (vars.AUTO_PUBLISH == 'true' && github.event.workflow_run.conclusion == 'success' &&
-      github.event.workflow_run.event == 'push')
+      github.event.workflow_run.event == 'push'))
     runs-on: ubuntu-latest
     timeout-minutes: 40 # 20 for the build and upload, plus the countdown when it restarts
     env:
       ROBLOX_PUBLISH_KEY: ${{ secrets.ROBLOX_PUBLISH_KEY }}
     steps:
       # An automatic run checks out the tip of main, never the older commit that triggered it, so a burst of
-      # merges still ends with the newest main live.
+      # merges still ends with the newest main on dev.
       - uses: actions/checkout@v5
         with:
-          ref: main
+          ref: ${{ github.event_name == 'workflow_dispatch' && inputs.commit || 'main' }}
 
-      - name: Check the key and ids are set
+      - name: Pick the place (dev unless a hand run says live) and check the key
+        env:
+          GH_TOKEN: ${{ github.token }}
+          COMMIT: ${{ github.event_name == 'workflow_dispatch' && inputs.commit || '' }}
+          GO_AHEAD: ${{ github.event_name == 'workflow_dispatch' && inputs.owner_go_ahead || '' }}
+          RESTART: ${{ github.event_name == 'workflow_dispatch' && inputs.restart_servers || false }}
         run: |
           if [ -z "$ROBLOX_PUBLISH_KEY" ]; then
             echo "::error::The repo secret ROBLOX_PUBLISH_KEY is missing. Steps: docs/setup-guide.md step 8."
             exit 1
           fi
-          if [ -z "$UNIVERSE_ID" ] || [ -z "$PLACE_ID" ]; then
-            echo "::error::Set the repo variables ROBLOX_UNIVERSE_ID and ROBLOX_PLACE_ID. Steps: docs/setup-guide.md step 8."
+          if [ "$TARGET" = live ]; then
+            if [ -z "$(printf '%s' "$GO_AHEAD" | tr -d '[:space:]')" ]; then
+              echo "::error::A live publish needs owner_go_ahead: the owner's own words that say this may go live. Nothing was built or published."
+              exit 1
+            fi
+            if ! printf '%s' "$COMMIT" | grep -qE '^[0-9a-f]{40}$'; then
+              echo "::error::A live publish needs commit: the full sha that was checked on dev (in that dev run's summary)."
+              exit 1
+            fi
+            # never a restart from here: the words that allow a live publish may be standing words, and standing
+            # words never cover a restart (CLAUDE.md rule 17). restart-servers.yml asks for fresh words of its own.
+            if [ "$RESTART" = true ]; then
+              echo "::error::A live publish never restarts servers. Run this again with restart_servers off; for a restart, run restart-servers.yml with the owner's own fresh words for that restart. Nothing was built or published."
+              exit 1
+            fi
+            # the commit must be on main: a pull request's commit that never merged has its own passed check
+            # runs, and must not reach live. (main is "ahead" of or "identical" to a commit it contains.)
+            on_main=$(gh api "repos/$GITHUB_REPOSITORY/compare/$COMMIT...main" --jq '.status' 2>/dev/null || echo unknown)
+            if [ "$on_main" != ahead ] && [ "$on_main" != identical ]; then
+              echo "::error::$COMMIT is not a commit of main (compare says: $on_main). Take the sha from a dev publish's summary. Nothing was built or published."
+              exit 1
+            fi
+            # and it must have passed the check as main ran it: a push to main, or the run automerge.sh starts
+            # on main after its own merge. A run on a pull request does not count.
+            passed=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/check.yml/runs?head_sha=$COMMIT&branch=main&status=success&per_page=20" \
+              --jq '[.workflow_runs[] | select(.event == "push" or .event == "workflow_dispatch")] | length' 2>/dev/null || echo 0)
+            if [ "${passed:-0}" = 0 ]; then
+              echo "::error::No check run on main has passed on $COMMIT. Wait for it (or pick the newest commit of main that has one), then run this again. Nothing was built or published."
+              exit 1
+            fi
+            echo "- Owner's go-ahead, as written on this run: $(printf '%s' "$GO_AHEAD" | tr -d '`<>|\r\n' | cut -c1-300)" >> "$GITHUB_STEP_SUMMARY"
+          fi
+          case "$TARGET" in
+          live) universe=$LIVE_UNIVERSE_ID place=$LIVE_PLACE_ID names="ROBLOX_UNIVERSE_ID and ROBLOX_PLACE_ID" ;;
+          dev) universe=$DEV_UNIVERSE_ID place=$DEV_PLACE_ID names="ROBLOX_DEV_UNIVERSE_ID and ROBLOX_DEV_PLACE_ID" ;;
+          *) echo "::error::target must be dev or live, got: $TARGET"; exit 1 ;;
+          esac
+          if [ -z "$universe" ] || [ -z "$place" ]; then
+            echo "::error::No $TARGET ids. Set the repo variables $names (docs/setup-guide.md step 8)."
             exit 1
           fi
+          if [ "$TARGET" = dev ] && [ "$universe" = "$LIVE_UNIVERSE_ID" ]; then
+            echo "::error::The dev ids are the live ids. Make a second experience for dev (docs/setup-guide.md step 8). Nothing was published."
+            exit 1
+          fi
+          echo "UNIVERSE_ID=$universe" >> "$GITHUB_ENV"
+          echo "PLACE_ID=$place" >> "$GITHUB_ENV"
+          echo "Publishing commit $(git rev-parse --short HEAD) to $TARGET (place $place)"
+          {
+            echo "- Target: **$TARGET**, place $place"
+            echo "- Commit: \`$(git rev-parse HEAD)\` (to promote this to live: target live, commit this sha)"
+          } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Install Rokit
         env:
           GITHUB_PAT: ${{ github.token }}
         run: |
-          curl -fsSL https://raw.githubusercontent.com/rojo-rbx/rokit/main/scripts/install.sh | bash
+          curl -fsSL --retry 6 --retry-delay 10 --retry-all-errors https://raw.githubusercontent.com/rojo-rbx/rokit/main/scripts/install.sh | bash
           echo "$HOME/.rokit/bin" >> "$GITHUB_PATH"
           "$HOME/.rokit/bin/rokit" authenticate github --token "$GITHUB_PAT" --skip-verify
 
@@ -90,20 +221,100 @@ jobs:
         working-directory: ${{ env.GAME_DIR }}
         run: rojo build default.project.json -o build.rbxl
 
+      # Optional: set the repo variable SMOKE_TEST to "true" once the key has luau-execution-sessions Write. The
+      # build is uploaded as a Saved version (players never see it) and Smoke.luau runs in a real Roblox server;
+      # a failure stops here, before anything goes to players.
+      - name: Upload a Saved version for the smoke test
+        id: smokeversion
+        if: vars.SMOKE_TEST == 'true'
+        working-directory: ${{ env.GAME_DIR }}
+        run: bash tools/opencloud/publish.sh Saved build.rbxl
+
+      - name: Smoke test that version in a real Roblox server
+        if: vars.SMOKE_TEST == 'true'
+        working-directory: ${{ env.GAME_DIR }}
+        env:
+          SMOKE_VERSION: ${{ steps.smokeversion.outputs.version }}
+        run: |
+          bash tools/opencloud/run-luau.sh tools/opencloud/Smoke.luau "$SMOKE_VERSION"
+          echo "- Engine smoke test passed on version $SMOKE_VERSION" >> "$GITHUB_STEP_SUMMARY"
+
       - name: Upload (Saved or Published)
         working-directory: ${{ env.GAME_DIR }}
         run: bash tools/opencloud/publish.sh "${{ github.event_name == 'workflow_dispatch' && inputs.version_type || 'Published' }}" build.rbxl
 
+      - name: Note this commit as the last dev publish
+        id: note
+        if: env.TARGET == 'dev' && (github.event_name != 'workflow_dispatch' || inputs.version_type == 'Published')
+        continue-on-error: true # a note for the next run: it must never fail a publish that already landed
+        run: |
+          sha=$(git rev-parse HEAD)
+          mkdir -p "$RUNNER_TEMP/dev-publish"
+          echo "$sha" > "$RUNNER_TEMP/dev-publish/commit.txt"
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+          echo "- New on dev. Rejoin dev on a new server to see it." >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Remember this commit as the last dev publish
+        if: steps.note.outputs.sha != ''
+        continue-on-error: true
+        uses: actions/upload-artifact@v4
+        with:
+          name: dev-publish-${{ steps.note.outputs.sha }}
+          path: ${{ runner.temp }}/dev-publish/commit.txt
+          retention-days: 90
+
       - name: Warn players in game before the restart (10 and 2 minutes, 30 seconds, now)
         if: >-
-          (github.event_name == 'workflow_dispatch' && inputs.version_type == 'Published' && inputs.restart_servers) ||
+          (github.event_name == 'workflow_dispatch' && inputs.target != 'live' && inputs.version_type == 'Published' && inputs.restart_servers) ||
           (github.event_name != 'workflow_dispatch' && vars.AUTO_RESTART == 'true')
         working-directory: ${{ env.GAME_DIR }}
         run: bash tools/opencloud/restart-countdown.sh
 
-      - name: Restart running servers (hand run with restart_servers, or AUTO_RESTART)
+      - name: Restart running dev servers (hand run to dev with restart_servers, or AUTO_RESTART)
         if: >-
-          (github.event_name == 'workflow_dispatch' && inputs.version_type == 'Published' && inputs.restart_servers) ||
+          (github.event_name == 'workflow_dispatch' && inputs.target != 'live' && inputs.version_type == 'Published' && inputs.restart_servers) ||
           (github.event_name != 'workflow_dispatch' && vars.AUTO_RESTART == 'true')
         working-directory: ${{ env.GAME_DIR }}
         run: bash tools/opencloud/restart-servers.sh
+
+  # After a dev publish: every new switch goes on in dev by itself, so the owner and the checks see new work at once.
+  # A switch named in tools/opencloud/dev-switch-hold.txt, or one that was ever set by hand, is left as it is.
+  dev-switches:
+    name: Turn new switches on in dev
+    needs: publish
+    if: >-
+      needs.publish.result == 'success' && (github.event_name == 'workflow_run' ||
+      (github.event_name == 'workflow_dispatch' && inputs.target == 'dev' && inputs.new_switches))
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      ROBLOX_PUBLISH_KEY: ${{ secrets.ROBLOX_PUBLISH_KEY }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: main
+      - name: Turn on the switches that are new in dev
+        working-directory: ${{ env.GAME_DIR }}
+        env:
+          UNIVERSE_ID: ${{ env.DEV_UNIVERSE_ID }}
+        run: |
+          if [ -z "$UNIVERSE_ID" ] || [ -z "$LIVE_UNIVERSE_ID" ] || [ "$UNIVERSE_ID" = "$LIVE_UNIVERSE_ID" ]; then
+            echo "::warning::No dev experience id (or it is the live one); no switches were changed."
+            exit 0
+          fi
+          if ! bash tools/opencloud/flags.sh new-on; then
+            echo "::warning::New switches could not be turned on in dev. The next publish tries again, or run flags with action new-on."
+            echo "- New switches in dev: **could not be turned on** (see the log); the next publish tries again" >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - name: Turn the same switches on for Studio playtests of the dev place
+        working-directory: ${{ env.GAME_DIR }}
+        env:
+          UNIVERSE_ID: ${{ env.DEV_UNIVERSE_ID }}
+          STORE_SUFFIX: _dev
+        run: |
+          if [ -z "$UNIVERSE_ID" ] || [ -z "$LIVE_UNIVERSE_ID" ] || [ "$UNIVERSE_ID" = "$LIVE_UNIVERSE_ID" ]; then
+            exit 0
+          fi
+          if ! bash tools/opencloud/flags.sh new-on; then
+            echo "::warning::New switches could not be turned on for Studio playtests. Run flags with target studio and action new-on."
+          fi

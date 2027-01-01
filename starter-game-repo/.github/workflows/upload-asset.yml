@@ -1,8 +1,15 @@
 # Upload pictures or sounds from the repo to Roblox and print their rbxassetids (Open Cloud Assets API), so threads
 # need no Studio Asset Manager. Start it from the Actions tab (upload-asset > Run workflow) or from a thread. One run
-# takes one file or a batch (paths separated by spaces, commas or new lines), and the files can come from an
-# unmerged branch. The job log and the run summary show each id. Every upload makes a new asset, so upload a file
+# takes one file or a whole batch of up to 20: paths separated by spaces, commas or new lines, and
+# a folder stands for every file in it that is on the allow list. The files can come from an unmerged branch.
+# Runs go one at a time and wait their turn: GitHub's own queue keeps only one waiting run and cancelled
+# the rest, so a thread that sent batches one after another lost all but the first and last. The job log and the run summary show each id. Every upload makes a new asset, so upload a file
 # once and commit its id.
+#
+# Approved files only (in the first game the owner's Roblox account was suspended after a plain icon was misread): a
+# file uploads only when its sha256 and path are on .github/upload-allow.txt as main has it, which Review-QA
+# adds to after looking at the picture; any file whose sha256 is on .github/upload-blocked.txt is refused for good,
+# under any name. The run must start on main, so a branch with an older copy of this workflow cannot skip the check.
 #
 # Who owns the upload: the group in the repo variable ROBLOX_GROUP_ID when it is set (use this when a group owns
 # the game), otherwise the user in ROBLOX_OWNER_USER_ID. The key is the secret ROBLOX_GROUP_KEY when it is set,
@@ -14,7 +21,7 @@ on:
   workflow_dispatch:
     inputs:
       path:
-        description: "Files in the repo, separated by spaces or commas: pictures (.png .jpg .bmp .tga) or sounds (.mp3 .ogg .wav .flac)"
+        description: "Files or folders in the repo, separated by spaces or commas (a folder: its approved files), up to 20 files: pictures (.png .jpg .bmp .tga) or sounds (.mp3 .ogg .wav .flac)"
         required: true
       type:
         description: "Image (ImageLabel.Image, textures), Decal (parts via the Toolbox) or Audio (sounds)"
@@ -32,10 +39,10 @@ on:
 
 permissions:
   contents: read
+  actions: read # to wait for earlier upload runs
 
-concurrency:
-  group: upload-asset
-  cancel-in-progress: false
+# No concurrency group: GitHub keeps one waiting run per group and cancels any older one. The first step below waits
+# for every earlier run of this workflow instead, so runs still go one at a time and none is lost.
 
 env:
   GAME_DIR: games/GAME_SLUG
@@ -46,7 +53,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:
-      ROBLOX_UPLOAD_KEY: ${{ secrets.ROBLOX_GROUP_KEY || secrets.ROBLOX_PUBLISH_KEY }}
+      ROBLOX_UPLOAD_KEY: ${{ secrets.ROBLOX_GROUP_KEY || secrets.ROBLOX_PUBLISH_KEY || secrets.OWNER_KEY }}
       ROBLOX_CREATOR_GROUP_ID: ${{ vars.ROBLOX_GROUP_ID }}
       ROBLOX_CREATOR_USER_ID: ${{ vars.ROBLOX_OWNER_USER_ID }}
       ASSET_TYPE: ${{ inputs.type }}
@@ -54,6 +61,20 @@ jobs:
       ASSET_BRANCH: ${{ inputs.branch }}
       ASSET_NAME: ${{ inputs.name }}
     steps:
+      - name: Wait for earlier upload runs to end (one at a time)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for i in $(seq 1 90); do
+            earlier=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/upload-asset.yml/runs?per_page=50" --jq \
+              "[.workflow_runs[] | select(.id < $GITHUB_RUN_ID and (.status == \"in_progress\" or .status == \"queued\" or .status == \"waiting\"))] | length") || earlier=0
+            [ "$earlier" = 0 ] && exit 0
+            echo "Waiting for $earlier earlier upload run(s)..."
+            sleep 20
+          done
+          echo "::error::earlier upload runs still going after 30 minutes; start this one again later"
+          exit 1
+
       - uses: actions/checkout@v5
 
       - name: Check the key and the owner are set
@@ -83,7 +104,32 @@ jobs:
           rev=HEAD
           if [ -n "$ASSET_BRANCH" ]; then
             git fetch --no-tags --depth 1 origin "$ASSET_BRANCH"
-            rev=FETCH_HEAD
+            rev=$(git rev-parse FETCH_HEAD)
+          fi
+          # A folder stands for its files that are on main's allow list (the approval step below checks each again).
+          git fetch --no-tags --depth 1 origin main
+          allowed=$(git show FETCH_HEAD:.github/upload-allow.txt 2>/dev/null | grep -v '^#' | awk 'NF == 2 { print $2 }' || true)
+          expanded=()
+          for path in "${paths[@]}"; do
+            if [ "$(git cat-file -t "$rev:${path%/}" 2>/dev/null)" = tree ]; then
+              mapfile -t inside < <(git ls-tree --name-only "$rev" "${path%/}/" | grep -xFf <(printf '%s\n' "$allowed") || true)
+              if [ "${#inside[@]}" = 0 ]; then
+                echo "::error::no file in the folder $path is on .github/upload-allow.txt"
+                exit 1
+              fi
+              expanded+=("${inside[@]}")
+            else
+              expanded+=("$path")
+            fi
+          done
+          paths=("${expanded[@]}")
+          if [ "${#paths[@]}" -gt 20 ]; then
+            echo "::error::${#paths[@]} files; one run takes at most 20. Split the batch."
+            exit 1
+          fi
+          if [ "${#paths[@]}" -gt 1 ] && [ -n "$ASSET_NAME" ]; then
+            echo "::error::name is for a single file; leave it empty for a batch (each keeps its file name)"
+            exit 1
           fi
           for path in "${paths[@]}"; do
             case "$path" in
@@ -101,6 +147,36 @@ jobs:
             echo "Taking $path from ${ASSET_BRANCH:-$GITHUB_REF_NAME} ($(git rev-parse --short "$rev"))"
           done
           printf '%s\n' "${paths[@]}" >"$RUNNER_TEMP/upload-paths"
+
+      # Every file must be approved (its sha256 and path on main's .github/upload-allow.txt) and none blocked (its
+      # sha256 on main's .github/upload-blocked.txt). All are checked before anything is uploaded.
+      - name: Check every file is approved and none is blocked
+        run: |
+          if [ "$GITHUB_REF" != refs/heads/main ]; then
+            echo "::error::start this workflow on main (it runs main's approval check); the files can still come from a branch"
+            exit 1
+          fi
+          git fetch --no-tags --depth 1 origin main
+          git show FETCH_HEAD:.github/upload-allow.txt >"$RUNNER_TEMP/allow" 2>/dev/null || : >"$RUNNER_TEMP/allow"
+          git show FETCH_HEAD:.github/upload-blocked.txt >"$RUNNER_TEMP/blocked" 2>/dev/null || : >"$RUNNER_TEMP/blocked"
+          mapfile -t paths <"$RUNNER_TEMP/upload-paths"
+          refused=0
+          for path in "${paths[@]}"; do
+            sum=$(sha256sum "$path" | cut -d' ' -f1)
+            if grep -v '^#' "$RUNNER_TEMP/blocked" | grep -q "^$sum"; then
+              echo "::error::$path is BLOCKED ($sum is on .github/upload-blocked.txt) and is never uploaded"
+              refused=$((refused + 1))
+            elif ! grep -v '^#' "$RUNNER_TEMP/allow" | grep -qx "$sum  $path"; then
+              echo "::error::$path is not approved: add the line '$sum  $path' to .github/upload-allow.txt (Review-QA, after checking the picture) and merge it first"
+              refused=$((refused + 1))
+            else
+              echo "Approved: $path ($sum)"
+            fi
+          done
+          if [ "$refused" -gt 0 ]; then
+            echo "::error::$refused file(s) refused; nothing was uploaded"
+            exit 1
+          fi
 
       # One file at a time; one that fails does not stop the rest, and the run fails at the end if any did.
       - name: Upload

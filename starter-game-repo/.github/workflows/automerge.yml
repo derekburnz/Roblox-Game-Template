@@ -2,6 +2,16 @@
 # A thread adds the `automerge` label. This workflow merges the pull request (merge commit) once both required
 # checks of check.yml passed on its newest commit. It looks again when the label goes on and every time a check
 # run finishes, so the label can go on before or after CI is green. The rules are in .github/scripts/automerge.sh.
+#
+# Upload gate pull requests need no label: one that only adds lines to .github/upload-allow.txt, from a branch of
+# this repo, merges by itself once its checks pass. The repo variable UPLOAD_GATE_AUTOMERGE set to "false" turns that
+# off. The same script holds the rules. Only Review-QA's gate pull requests count (the thread that looks at each
+# picture first): a Claude session branch (the repo variable UPLOAD_GATE_PREFIX, else "claude/") and a title
+# starting "Upload gate:".
+#
+# Plain document pull requests need no label either: only .md files under docs/, library/ or a skill, or README.md,
+# from a Claude session branch, with no store, price or odds file. DOCS_AUTOMERGE set to "false" turns that off.
+# They start no publish.
 name: automerge
 
 on:
@@ -41,3 +51,6 @@ jobs:
           PR_NUMBER: ${{ github.event.pull_request.number }}
           HEAD_BRANCH: ${{ github.event.workflow_run.head_branch }}
           AUTO_PUBLISH: ${{ vars.AUTO_PUBLISH }}
+          UPLOAD_GATE_AUTOMERGE: ${{ vars.UPLOAD_GATE_AUTOMERGE }}
+          UPLOAD_GATE_PREFIX: ${{ vars.UPLOAD_GATE_PREFIX || 'claude/' }}
+          DOCS_AUTOMERGE: ${{ vars.DOCS_AUTOMERGE }}

@@ -1,0 +1,11 @@
+# Switches that stay OFF in the dev experience.
+#
+# After every automatic dev publish, the publish run turns on each new switch in dev: every off-by-default switch
+# that has never been set there (tools/opencloud/flags.sh new-on). A switch named here is left off. Add a line, with
+# the reason, in the same pull request that adds a switch which must not go on in dev by itself (a tool, parked work,
+# one half of a feature that waits for the other half). Take the line out when the switch should go on; the next
+# publish turns it on.
+#
+# One switch per line, the reason after a "#". Live is never touched by any of this.
+
+exampleFeature   # an example to copy, read by no module

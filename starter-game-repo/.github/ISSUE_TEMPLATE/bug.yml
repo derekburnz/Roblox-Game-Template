@@ -1,0 +1,95 @@
+# Something in the game is wrong. Same flow as a Task (AGENTS.md); the area dropdown becomes the label.
+name: Bug
+description: Something in the game does not work as it should.
+labels: [bug]
+body:
+  - type: textarea
+    id: happened
+    attributes:
+      label: What happened
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What should happen
+    validations:
+      required: true
+  - type: input
+    id: where
+    attributes:
+      label: Where in the game
+      description: The place, screen or step, and dev or live.
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      description: Best guess at the area that owns the fix. It becomes the label.
+      options: [gameplay, ui, design, tools, model, store-art, vfx, animation, sound, growth, qa]
+    validations:
+      required: true
+  - type: textarea
+    id: check
+    attributes:
+      label: How to check it is fixed
+    validations:
+      required: true
+  - type: textarea
+    id: files
+    attributes:
+      label: Files
+      description: Exact paths to change. Look them up in the repo; write "unknown, find first" only if truly unknown.
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Screenshot, clip or console error
+      description: Paste the error text as text.
+  - type: dropdown
+    id: simple
+    attributes:
+      label: Simple
+      description: "Size. yes: a text, number, colour or one-file fix. no: normal."
+      options: ["no", "yes"]
+  - type: textarea
+    id: skills
+    attributes:
+      label: Read first
+      description: Exact skills and CONTEXT files the thread reads, from the area's CONTEXT.md, for example "areas/ui/CONTEXT.md; skills ui-review, roblox-gui; library/areas/design/tutorial.md". The thread reads these and nothing else.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps
+      description: A few concrete steps to the fix.
+    validations:
+      required: true
+  - type: textarea
+    id: done
+    attributes:
+      label: Done means
+      description: Tick boxes Review-QA ticks.
+      value: |
+        - [ ] 
+    validations:
+      required: true
+  - type: textarea
+    id: look
+    attributes:
+      label: Look skills
+      description: "REQUIRED on every look issue (area model, store-art, ui, vfx, animation, or a design spec of a look): name the skills and tools the thread must use so the result is clean (rules.md section 8). Model and store-art: the whole Blender skill package from EL4CTEO/blender-skills (blender-core, blender-asset-qa, blender-game-optimization, blender-retopology-uv, blender-export-pipelines, blender-to-roblox) plus asset-pipeline. UI: ui-review, roblox-gui, roblox-ui-genre-studs, plus the Blender package for icons and portraits. Vfx and animation: animation-vfx plus blender-core for rigs. Design: concept-visuals and ui-review. Not a look issue: write none."
+      value: "none"
+    validations:
+      required: true
+  - type: input
+    id: related
+    attributes:
+      label: Related issues
+      description: Issue numbers this depends on or touches the same files as, or "none".
+    validations:
+      required: true

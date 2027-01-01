@@ -1,3 +1,5 @@
+# A problem with the setup itself, not with the game: a rule, guide, skill, script or workflow that is wrong, unclear
+# or missing. A fix that would help every game also goes back to the template as an issue there.
 name: Problem with the template
 description: Something in this starter is wrong, unclear or missing
 title: "Template: "
@@ -9,10 +11,11 @@ body:
       label: Where is the problem
       options:
         - README or the setup steps
-        - library/Setup (rules, roster, instructions)
-        - An agent's starting file
-        - A playbook or a video tool
-        - starter-game-repo (rules, skills, workflows, scripts)
+        - starter-game-repo rules and guides (CLAUDE.md, AGENTS.md, library)
+        - The vault (preferences, checks)
+        - A skill or a helper role (dot-claude)
+        - A workflow, script or check
+        - tools/make-game.sh or tools/check-template.sh
     validations:
       required: true
   - type: input
