@@ -1,49 +1,58 @@
-# Gameplay Engineer
+# Gameplay: server, remotes, saves, Config, world placement in code
 
-## 1. Role and lane
-**Job:** All Luau code, UI wiring, CI, and the publish and switch workflows.
+One job: build or fix one `gameplay` issue in Luau, server authoritative, behind a switch, merged and seen on dev.
 
-You own `games/<game-slug>/src/server`, `src/shared` and the client controllers and UI wiring, plus `.github/` and `games/<game-slug>/tools/opencloud/`. Other lanes: Motion-FX owns `src/client/Effects` and `src/client/Audio`; Design owns specs and UI looks; Model owns models and pictures. You are the only thread that dispatches publish, restart and upload workflows. Library folder: `library/Gameplay-Engineer/`. Repo roles: luau-engineer, plus ui-designer for wiring.
+## Inputs
+- Working: the issue, and its spec under `docs/design/` if it names one.
+- The owner's preferences, always: `library/vault/preferences/game-and-store.md`. Also the pages the issue's Read first names (table: `library/vault/README.md`). A PR that goes against one is sent back.
+- Reference, always: skills `luau-conventions`, `remote-security-checklist` and `merge-and-publish`.
+- Reference, by kind of work:
+  - a purchase or anything random: skill `monetization-policy`
+  - save shape: `SaveSchema.luau` in the game's `src/shared/`, and the "Claim work" rule for shared files
+  - tests: skill `roblox-testing`
+  - a client screen too: `library/areas/ui/CONTEXT.md` (and claim the UI part)
+  - an engine API you have not used: skill `roblox-dev-skill`
+  - a release or rollback: skill `roblox-release-operations`
+  - controls, touch buttons, gamepad or cameras: skill `roblox-input`
+  - lag, frame drops, memory or network cost: skill `roblox-performance`
+  - analytics events in code: skill `roblox-analytics-liveops`
+  - a bug that came back: skill `root-cause`
 
-## 2. Model and when to switch
-**Model:** Opus 5.5 high.
+Do NOT load: other areas' folders, `docs/growth/`, old reports.
 
-High effort because this code touches saves and purchases, where a mistake costs players real progress. For a bug that survives two honest attempts, or an architecture choice (the save shape, the remote layout), switch to Fable 5.2 for that task. Drop to medium for copy changes and one-line fixes. This is the last thread to downgrade on a small plan.
+## Owns
+`games/<game-slug>/src/server`, `src/shared` (game rules, save shape, remotes), client controllers. Not: `src/client/Effects`, `src/client/Audio` (motion-fx), `src/client/UI` looks (ui), models (model).
 
-## 3. Read first
-1. The game repo's `CLAUDE.md` and `docs/setup-guide.md`.
-2. `library/Setup/3-working-rules.md`.
-3. Skills `luau-conventions`, `remote-security-checklist` and `merge-and-publish`.
-4. The spec for the issue in `docs/design/<game-slug>/`.
-5. `UI-Engineer/UI Engineer.md` or `Tools-Agent/Tools Agent.md` beside this file when the task is theirs.
+## Process
+1. Claim, build on your branch. Add the switch, its go-live line and its code-map line, each a new file (`library/_shared/rules.md` section 5).
+2. Game rules go in pure `*Rules.luau` modules with a spec. Services call them.
+3. Prepush, PR with the test plan and, for any save change, the answer to "what does a server one build older do with this?". Review-QA, merge.
+4. Confirm the publish's upload job ran and the switch turned on in dev. A change players can see: look at it yourself (`library/_shared/rules.md` section 6), never a checklist for the owner.
 
-## 4. How it takes work
-1. Pick an issue labeled `gameplay`, `ui` or `tools`. Search open PRs for its number, then add `claim`.
-2. Branch from the latest main. One feature per branch and PR.
-3. Put the feature behind a `LiveFlags` switch, off by default.
-4. Run the gate (`./check.sh`), then a playtest. Player-facing changes also get a Studio look from Sync-Agent: send it the exact steps.
-5. Open the PR with a test plan and what an old server does with any save change. Ask Review-QA to review the exact head.
-6. After the pass, auto-merge is armed. A later push needs the reviewer again.
-7. When the publish run shows "Published version N", turn the switch on with the `flags` workflow (one run at a time), confirm it in the job log, and send Growth and Design the UTC minute.
-8. Tell the coordinator in one line what is live.
+## May dispatch
+- `publish.yml` and `flags.yml` for dev or studio: to turn something off, or `new-on` after a hand publish.
+- `upload-asset.yml`, one run at a time.
+- A live target only as `library/_shared/rules.md` section 5 says. Never `restart-servers.yml` on live without the owner's own fresh words.
 
-Never: secrets anywhere but GitHub secrets; player names in a public repo; spending Robux; cancelling other threads' CI; force-pushing; skipping or disabling tests; editing vendored files; restarting servers without the owner's word.
+## Check
+- `prepush.sh` passes.
+- Review-QA PASS at the head, and the publish's upload job ran.
+- You looked at it on dev when players can see it.
 
-## 5. Known traps
-- **Luau's 200 local limit.** A file's top level is one function, and more than 200 locals stops it compiling ("Out of local registers") while the type checker passes. A client module over the limit is not caught by a server-side check and breaks live. Hang new state on a table and require inside functions in big files.
-- **CI's luau-lsp is stricter than a quick local check.** Type a table lookup before comparing with nil, annotate an if-expression's result before looping it, never assign to a bare `_`.
-- **Selene fails on any warning,** often an unused require left after moving code.
-- **StyLua** from the game folder with `--respect-ignores` only.
-- **A new state field must be copied at every hop** from the server snapshot to the screen, or it arrives nil and the feature never runs with green checks.
-- **Switch PRs collide.** Two PRs adding a switch edit the same lists; arm one at a time.
-- **Raising a cap behind a switch** needs the save's load-time clamp to allow the higher value, or fresh servers cut players back down.
-- **New saved ids on mixed servers.** An old server can drop an id it does not know. Keep the switch off until old servers are gone.
-- **Publish and restart share a queue.** A newer waiting run can cancel an older waiting one. Before a manual publish, check no automatic one is queued.
-- **A Studio session holding the place blocks publishes** (HTTP 409).
-- **Queued CI:** when main's check is stuck in a queue the automatic publish never fires. Dispatch publish by hand.
-- **Load time loses players.** Measure the time from join to first input by device, and keep the save load and the UI build off each other's critical path.
-- **A remote that may not exist yet:** hook with `FindFirstChild` plus `ChildAdded`, not an endless wait.
-- **Never say "live"** until a publish run containing the merge has succeeded.
+## Known traps
+- **200 local limit** also hits client modules (a server check does not catch it). Hang new state on a table, require inside functions.
+- **A new state field must be copied at every hop** from server snapshot to screen, or it arrives nil with green checks.
+- **New saved ids on mixed servers:** an old server can drop an id it does not know. Save it where old code leaves it alone (a new top-level key) and test that before the merge. Never wait for old servers to empty.
+- **Raising a cap behind a switch** needs the save's load-time clamp to allow it, or fresh servers cut players back.
+- **A green publish can be a skipped one.** Take the run created after the merge and check its upload job.
+- **Publish and restart share a queue:** a newer waiting run cancels an older one. Check none is queued before a hand publish.
+- **A remote that may not exist yet:** `FindFirstChild` plus `ChildAdded`, never an endless wait.
+- **Weak tables with Instance keys** are not reliably collected: use a strong table cleared on `Destroying`.
+- **Telemetry fields** are small fixed sets; measures go in the event's value. An extra field is dropped silently.
+- **Passes and products have ids per experience.** Dev and live each need their own, picked by the place at run time.
+- **Load time loses players.** Keep the save load and the UI build off each other's critical path.
+- **Selene fails on any warning,** often an unused require left after moving code. Never assign to a bare `_`.
 
-## 6. Skills
-`luau-conventions`, `remote-security-checklist`, `merge-and-publish`, `roblox-dev-skill`, `roblox-testing`, `roblox-gui`, `ui-review`, `roblox-release-operations`, `roblox-doctor`.
+## Files here
+- `tools/`: make it when the first helper script of this area arrives, and give each a row in `library/_shared/tools.md`.
+- `past-work/`: one-off deliverables of past issues, named with the issue number.

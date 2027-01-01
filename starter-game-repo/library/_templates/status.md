@@ -1,15 +1,15 @@
-# <Review-QA | Sync-Agent> status (<date> <time> UTC)
+# <lasting thread> status (<date and time>)
 
-The lasting thread keeps only this file current, overwritten each time, never a diary. A fresh thread reads it after `CONTEXT.md` and picks up from it. Git history keeps older states.
+A lasting thread keeps only this file current. It is overwritten each time and is never a diary. A fresh thread reads it after `CONTEXT.md` and picks up from it. Git keeps the older states.
 
 ## In flight
-- <PR or job, its state, the exact next action>
+- <pull request or job, its state, the exact next action>
 
-## Conditions set that a later PR must meet
-- <switch or PR: what must be true first, and why>
+## Conditions a later pull request must meet
+- <switch or pull request: what must be true first, and why>
 
 ## Waits on the owner
-- <only what they must do; the coordinator has told them>
+- <only what they alone can do, already told to them>
 
 ## Next steps
 1. <the first thing a fresh thread does>

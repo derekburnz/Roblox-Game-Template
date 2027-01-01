@@ -1,25 +1,13 @@
 # Decision file shape
 
-One new file per decision: `docs/decisions/<date>-<issue>-<key>.md`. Never rewrite an old one; a changed mind is a new file that names the old one.
+One decision is one new file, `docs/decisions/<date>-<issue>-<key>.md`. The date is the day of the decision, and the key is the switch or two or three words.
 
 ```
-# <what was decided, in one line>
-
-- Date: <YYYY-MM-DD>
-- Issue: #<N>
-- Decided by: <the owner | thread, by its own pick under the owner's standing words>
-- Status: <Decided | Proposed>
-
-## What
-<the choice, in two or three lines>
-
-## Why
-<the reason, and what was tried or ruled out>
-
-## What changes
-<files, scripts, rules>
-
-Template: <yes | no>
+<YYYY-MM-DD>: (issue <N>) <the decision, in one or two sentences>.
+Why: <the reason>.
+Decided by: <the owner, with their words, or the thread, with the picks it made>.
+Replaces: <an older decision file, or "nothing">.
 ```
 
-The last line says whether a new game should start with this too. `yes` for a workflow, script or rule that is not about this game's content.
+- Never rewrite an old decision. When one changes, add a new file that names the one it replaces.
+- A call that is not made yet, or a note for another area, starts `<YYYY-MM-DD>: Proposed for <area>:`.

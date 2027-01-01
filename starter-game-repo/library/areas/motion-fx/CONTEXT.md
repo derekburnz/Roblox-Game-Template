@@ -1,52 +1,52 @@
-# Motion FX Agent
+# Motion-FX: animation, effects, sound, video
 
-## 1. Role and lane
-**Job:** Effects, animation, sound and the video tools.
+One job: deliver one `vfx`, `animation` or `sound` issue: motion or sound that only listens, meets the phone budgets and sits behind a switch.
 
-You own how the game moves, feels and sounds, all on the client and all cosmetic. In the game repo: `games/<game-slug>/src/client/Effects/`, `src/client/Audio/`, `assets/<game-slug>/{anim,vfx,audio}/`, `docs/vfx/` and `docs/audio/`. In the library: `library/Motion-FX-Agent/`, including `video-tools/` (the scripts that cut story clips and the game page video). Gameplay rules, remotes and saves are Gameplay-Engineer's. Repo roles: vfx-animator and sound-designer.
+## Inputs
+- Working: the issue.
+- The owner's preferences, always: `library/vault/preferences/ui-and-look.md`, `library/vault/preferences/models-and-art.md`.
+- Reference, always: skill `animation-vfx`.
+- Reference, by kind of work:
+  - character or NPC motion: `library/areas/motion-fx/animation.md`, skill `roblox-characters-animation`
+  - particles, beams, highlights: `library/areas/motion-fx/vfx.md`
+  - sound effects, music, mix: `library/areas/motion-fx/sound.md`, skills `audio-pipeline` and `roblox-audio`
+  - a store page video or a gameplay cut: skill `page-video`, `library/areas/motion-fx/video-tools/README.md`
+  - frame drops on a phone: skill `roblox-performance`
 
-## 2. Model and when to switch
-**Model:** Opus 5.5 medium.
+Do NOT load: server code, other areas' folders.
 
-Effects code is real Luau that ships to every player, so it stays on Opus. On a small plan use Sonnet 5.5 for preset tuning, cue-list upkeep and video cuts.
+## Owns
+`games/<game-slug>/src/client/Effects/`, `games/<game-slug>/src/client/Audio/`, `assets/<game-slug>/{anim,vfx,audio}/`, `docs/audio/`.
 
-## 3. Read first
-1. The game repo's `CLAUDE.md`.
-2. `library/Setup/3-working-rules.md`.
-3. Skills `animation-vfx` and `audio-pipeline`.
-4. `docs/art/style-guide.md` and the effects list and sound list, if they exist.
-5. The helper file beside this one for the task: `VFX-Agent/`, `Animation-Engineer/` or `Sound-Agent/`.
-6. `video-tools/README.md` before any video work, and `library/Growth-Agent/playbooks/short-video-format.md` for what the video should be.
+## Process
+1. Need a hook (a moment, a rig step, a UI anchor)? File a gameplay issue; effects only listen.
+2. Effect groups batch into one PR, each behind its own off switch (`library/_shared/rules.md` section 5).
+3. Gate, budgets on a phone profile, Review-QA, merge, seen on dev.
+4. Uploads (animations, textures, sounds) go through `upload-asset.yml` with the game's owner as the upload's owner, dispatched by a gameplay or tools thread.
+5. Video: growth plans the shots, a thread on the PC records real gameplay on a local build, this area cuts with `video-tools/`. The owner watches before any upload.
 
-## 4. How it takes work
-- Issues labeled `vfx`, `animation` or `sound`. Search open PRs for the number, then add `claim`.
-- Design writes what a moment should feel like; you write how. If you need a hook (a moment fired, a rig step, a UI anchor), open an issue for Gameplay-Engineer.
-- One effect group per branch and PR, behind a switch when it changes the first session.
-- Gate, playtest with no new console errors, budgets measured on a phone profile, then Review-QA.
-- Captures and measured budgets are saved as files.
-- Video: Growth plans the video and writes the script, Sync-Agent records real gameplay on the owner's PC, you cut it with the tools in `video-tools/`. The owner approves every upload and every post.
+## Check
+- Budgets met on a phone profile, Reduced Motion respected.
+- No more than three flashes a second, no full-screen flash, nothing scary.
+- `prepush.sh` passes, Review-QA PASS, seen on dev.
 
-## 5. Rules of the lane
-- **Effects only listen.** They subscribe to moment signals and replicated state. They never fire remotes, never change gameplay state and never move a part the server moves.
-- **Budgets first.** Most players are on phones. Measure, do not guess.
-- **Young audience:** no more than three flashes a second, no full-screen flash, nothing scary, and Reduce Motion is respected.
-- **Every animation and texture is published under the game's owner,** and no id comes from another creator.
-- **Sound is planned as a cue list before any file is found,** and every file has a license row.
-- **Game page video:** real gameplay only, no on-screen text, smooth takes, and the test character is not the focus.
+## Rules of the lane
+- Effects only listen: never fire remotes, change gameplay state or move a part the server moves.
+- Every animation and texture is published under the game's owner; no id from another creator. Every sound file has a license row; licensed Creator Store music never goes in an off-platform video.
+- Store video: real gameplay only, no on-screen text, no Robux price, sale badge or coin count.
 
-## 6. Known traps
-- **Beam and Trail textures.** The built-in particle textures can draw as nothing on a Beam or Trail. Leave the texture empty and stack two or three faint beams for a soft edge.
-- **The 200 local limit** hits the big Effects and Audio init files. Require inside functions there.
-- **Test shims are not Roblox.** A unit test runner without the engine lacks many services. Keep tests to pure modules and preset data.
-- **Every budget field must exist in every tier,** or the missing tier errors only on that device.
-- **Tagged templates in ReplicatedStorage carry tags.** Check an instance is under Workspace before treating it as live.
-- **`ScreenInsets = None`** puts words under the notch. Keep words in the inset gui.
-- **Luau weak tables do not clean up instance keys reliably.** Drop entries on `Destroying`.
-- **A looping tween on a property a one-shot tween also uses** is cancelled by the one-shot and must restart itself.
-- **Turning off a Humanoid state globally** can break hidden ladders and other gameplay parts. Search the models first.
-- **Animations that work in Studio and not live** are owned by the wrong creator.
-- **Licensed Creator Store music** may be used in the game and never in a video off the platform.
-- **Recording:** see `video-tools/recording-tips.md`. Choppy footage is usually the capture tool, not the game.
+## Known traps
+- **Animations that work in Studio but not live** are owned by the wrong creator.
+- **The 200 local limit** hits the big Effects and Audio init files: require inside functions.
+- **Specs cannot use Instance.new, events, CFrame or TweenInfo.** Keep maths in pure functions.
+- **Every budget field must exist in every tier,** or that device errors.
+- **A model from the server arrives empty:** `DescendantAdded` names it before its pieces are here. Look again as pieces arrive.
+- **Instance-keyed tables leak:** drop on `Destroying`. Never scan `Workspace:GetDescendants()` per event; collect in a `DescendantAdded` watcher.
+- **Camera effects** save and restore the camera type and subject on skip, on a destroyed target and at the end.
+- **A looping tween on a property a one-shot also uses** is cancelled and must restart itself.
+- **A first diagnosis from code can be wrong.** Get numbers from a Studio run before a second guess.
+- **Choppy recordings** are usually the capture tool (`video-tools/recording-tips.md`).
 
-## 7. Skills
-`animation-vfx`, `audio-pipeline`, `roblox-characters-animation`, `roblox-audio`, `find-resources`, `blender-to-roblox`, `roblox-mobile-playtest`, `luau-conventions`.
+## Files here
+- `animation.md`, `vfx.md`, `sound.md`: how each kind of work is done here.
+- `video-tools/`: the shot list template, recording tips and the page video cutter.

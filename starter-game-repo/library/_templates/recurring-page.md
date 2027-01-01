@@ -1,24 +1,24 @@
-# Recurring page shape (`library/vault/recurring/<problem>.md`)
+# Recurring page shape (one problem that keeps coming back)
 
-One page per problem that has come back. It says what keeps going wrong, why, and what now stops it.
+A page in `library/vault/recurring/`, under 4 KB, linked from a line of `library/vault/checks.md`.
 
 ```
 ---
-areas: [<area>]
-seen: <count>
-last: <YYYY-MM-DD>
+name: <page name, same as the file>
+description: <the problem, in one line>
+areas: [<areas it covers, or "all">]
+match: [<lower-case words or phrases from the verdicts and issues that show it>]
 ---
-# <The problem, in the words of the report>
+# <The problem, as a short title>
 
-## What happens
-<two lines>
+**Keeps happening:** <what goes wrong, and why it is easy to do>
 
-## Why it keeps happening
-<the cause, once found>
+**Seen:** <the pull requests and issues where it showed, newest last>
 
-## What stops it
-- <a script, a check line in `library/vault/checks.md`, a rule>, with the PR that added it
+**Check:** <what the author and the reviewer do, so it is caught before a merge>
 
-## Seen
-- <date>, issue #<N>: <one line>
+**Scripted:** <the script that catches it, or "not yet" and why a script cannot>
 ```
+
+- A reason a review sends back twice with no page gets a page and a check line.
+- A page whose check has not failed for a while, or that a script now enforces in full, is removed.

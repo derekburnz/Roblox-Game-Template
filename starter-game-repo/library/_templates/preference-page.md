@@ -1,17 +1,20 @@
-# Preference page shape (`library/vault/preferences/<subject>.md`)
+# Preference page shape (one subject of the owner's calls)
 
-One page per subject. Newest call first. The owner's exact words in quotes, with the date; the rule it sets in plain words; the check that proves a PR followed it.
+A page in `library/vault/preferences/`. Each line is one call of the owner's with its date. Their exact words go in the page of the same name in `library/vault/history/`, never here.
 
 ```
 ---
-areas: [<area>, <area>]
-match: [<word in an issue title or body that means this page applies>]
+name: <page name, same as the file>
+description: <what the page holds, in one line>
+areas: [<areas that always read it, "all", or empty>]
+match: [<lower-case subject words that bring the page in for an issue>]
 ---
-# <Subject>: what the owner wants
+# <Subject>
 
-## Standing
-- <a rule in one line> ("<the owner's words>", <date>). Check: <script line, gate scene or what to look at>.
-
-## Replaced
-- <an older call and what replaced it, so nobody brings it back>
+- **<The rule.>** <What to do.> (<date>, issue <N>)
+- **<A newer rule.>** <What to do.> (<date>, issue <N>; replaces the call of <older date>)
 ```
+
+- One rule per line, at most about 300 characters, with no quotes and no past cases.
+- A change that goes against a dated line is sent back in review.
+- A call the owner had to make twice also gets a check line in `library/vault/checks.md`.
