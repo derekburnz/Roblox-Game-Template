@@ -1,15 +1,15 @@
 # The owner: how they work
 
-The person who owns the game. The coordinator fills the brackets at setup and keeps this page current. Dated calls the owner makes later go in the vault (`library/vault/preferences/`), each on the page for its subject; this page is the lasting part.
+The person who owns the game. The coordinator fills each `<FILL: ...>` mark at setup and keeps this page current. Dated calls the owner makes later go in the vault (`library/vault/preferences/`), each on the page for its subject; this page is the lasting part.
 
 ## Asked once at setup
-- Name and GitHub login: [OWNER NAME], `[owner-login]`.
-- Time zone: [TIME ZONE, default ET]. Threads give times in it.
-- PC for Studio: [PC NAME], game folder [GAME FOLDER]. Used for Remote Control.
-- Who owns the game on Roblox: [group name and id, or the owner's user]. Every upload has the same owner.
-- Models: [the default in `library/coordinator/CONTEXT.md` section 2, or the owner's pick].
-- **Live:** [the owner's standing words with their date, for example "push checked work to live without asking, never force a restart" (2027-01-05), or "none: ask each time"]. These words go in `owner_go_ahead` on a live publish or switch run. With "none", a live push waits for the owner's words each time, and the coordinator asks in one line.
-- **Social posts:** [ask each time | Claude decides and schedules]. The default is ask each time.
+- Name and GitHub login: <FILL: the owner's name>, `<FILL: their GitHub login>`.
+- Time zone: <FILL: time zone>. Threads give times in it.
+- PC for Studio: <FILL: the PC's name>, game folder <FILL: the folder the game clone sits in>. Used for Remote Control.
+- Who owns the game on Roblox: <FILL: group name and id, or the owner's user>. Every upload has the same owner.
+- Models: <FILL: the owner's pick of models and effort; write the same line in `library/coordinator/CONTEXT.md` section 2>.
+- **Live:** <FILL: the owner's standing words with their date, for example "push checked work to live without asking, never force a restart", or "none: ask each time">. These words go in `owner_go_ahead` on a live publish or switch run. With "none", a live push waits for the owner's words each time, and the coordinator asks in one line.
+- **Social posts:** <FILL: ask each time, or Claude decides and schedules>. The default is ask each time.
 
 ## The defaults
 The working preferences this project starts with: the calls the first game's owner ended up with after two months. They are defaults, not laws. At setup the coordinator shows this list and asks one question: "Keep these, or change any?" A changed line is changed here, in the project instructions and in `library/vault/preferences/talking-and-process.md`.

@@ -4,9 +4,9 @@ Names and places only. A secret's value is never written in a file, in memory or
 
 ## Ids (not secret)
 The coordinator fills these at setup.
-- Live: universe [LIVE UNIVERSE ID], place [LIVE PLACE ID].
-- Dev: universe [DEV UNIVERSE ID], place [DEV PLACE ID]. Every merge publishes here.
-- Owner of every upload: [group name and id, or the owner's user].
+- Live: universe <FILL: live universe id>, place <FILL: live place id>.
+- Dev: universe <FILL: dev universe id>, place <FILL: dev place id>. Every merge publishes here.
+- Owner of every upload: <FILL: group name and id, or the owner's user>.
 - Switch store: `<GamePrefix>_Flags` in each experience; Studio playtests of the dev place read `<GamePrefix>_Flags_dev` in the dev experience.
 
 ## GitHub Actions secrets (repo > Settings > Secrets and variables > Actions > Secrets)

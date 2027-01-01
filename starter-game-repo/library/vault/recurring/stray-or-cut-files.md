@@ -15,4 +15,4 @@ match: ["scratch file", "stray file", "cut off", "truncated", "pasted twice", "u
 - Each changed file ends the way its kind should.
 - A change far bigger than its issue is stopped and looked at, not explained away.
 
-**Scripted:** not yet. A script can fail scratch names, files outside the area's folders and a code file with no newline at its end.
+**Scripted:** in part. `vault-checks.sh` fails a new file with a scratch name, any change to a vendored file and a code file that ends mid line or in a comment. A file of another area is the reviewer's.

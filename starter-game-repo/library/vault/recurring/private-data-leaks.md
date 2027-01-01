@@ -15,4 +15,4 @@ match: ["secret", "token", "api key", "user id", "username", "leak", "private nu
 - An example uses a made up name and a made up number.
 - A key that was ever shown is burned: the owner makes a new one (`library/_shared/ids-and-secrets.md`).
 
-**Scripted:** not yet. A script can fail an added line shaped like a key, a token or an email address. Names and numbers stay the reviewer's.
+**Scripted:** in part. `vault-checks.sh` fails an added line shaped like a key, a token, a private key, a login cookie, a Roblox user id or profile link, or an email address, and never prints the value. Names and numbers stay the reviewer's.

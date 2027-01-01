@@ -18,6 +18,10 @@ Every thread reads `talking-and-process` and the pages that name its area under 
 | Page | What it holds | Always read for | Read by subject when the work is about |
 |---|---|---|---|
 | [talking-and-process](preferences/talking-and-process.md) | how threads run and how the owner is told | all | |
+| [game-and-store](preferences/game-and-store.md) | what ships, how it reaches players, the store page | gameplay, design, growth | switches, publishing, prices, rewards, ads |
+| [ui-and-look](preferences/ui-and-look.md) | screens, menus, text and motion | ui, design, motion-fx | menus, pop-ups, the tutorial, flashes |
+| [models-and-art](preferences/models-and-art.md) | models, the world, pictures and store art | model, motion-fx | renders, icons, thumbnails, uploads |
+| [tools-and-skills](preferences/tools-and-skills.md) | scripts, checks, skills and what costs money | tools | a new tool, skill or key |
 
 An area always reads at most three pages besides `talking-and-process`. `python3 -I library/_tools/vault.py selftest` holds that.
 
@@ -29,8 +33,15 @@ An area always reads at most three pages besides `talking-and-process`. `python3
 | [stray-or-cut-files](recurring/stray-or-cut-files.md) | all | carried over with the kit |
 | [private-data-leaks](recurring/private-data-leaks.md) | all | carried over with the kit |
 | [threads-stop-early](recurring/threads-stop-early.md) | all | carried over with the kit |
+| [switch-rules-missed](recurring/switch-rules-missed.md) | gameplay, ui, motion-fx, design | carried over from the first game |
+| [remote-trusts-the-client](recurring/remote-trusts-the-client.md) | gameplay | carried over from the first game |
+| [state-not-carried](recurring/state-not-carried.md) | gameplay, ui | carried over from the first game |
+| [save-change-on-mixed-servers](recurring/save-change-on-mixed-servers.md) | gameplay | carried over from the first game |
+| [phone-overlap-and-clipping](recurring/phone-overlap-and-clipping.md) | ui | carried over from the first game |
+| [menu-opens-by-itself](recurring/menu-opens-by-itself.md) | ui, design, gameplay | carried over from the first game |
+| [upload-does-not-load](recurring/upload-does-not-load.md) | model, motion-fx, ui | carried over from the first game |
 
-These five came with the kit, from the project it was made in. Count your own cases from here, and remove a page that never fires.
+The first five came with the architecture kit and the other seven from the first Roblox game built this way. Count your own cases from here, and remove a page that never fires.
 
 ## Keeping it current
 - **The owner states a preference,** new or said again: the thread that hears it adds one line to the matching preferences page in its pull request, in the shape **the rule**, then what to do, then (date, issue). Their exact words go in the page of the same name in `history/`. A newer call replaces the old line and says what it replaced. If they had to say it twice, it also gets a check line in [checks.md](checks.md).
