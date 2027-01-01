@@ -1,0 +1,1 @@
+- The example switch, read by no module (no issue, switch `exampleFeature`): `src/shared/LiveFlagSwitches/exampleFeature.luau`. How a switch resolves is proven by spec `tests/specs/LiveFlags.spec.luau`. Copy this file for a new feature and name its own spec or gate scene.

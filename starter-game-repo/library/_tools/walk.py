@@ -13,8 +13,11 @@ to read, what to write and how the work is checked. A person still walks one are
      (--context-kb changes that). The coordinator's guide needs One job, Inputs, Check, Known traps, Files here.
   4. Every backticked path on an Inputs line exists.
   5. The top of library/ holds CLAUDE.md and folders only.
-  6. No fill-in mark is left in a page or a config file: the text "<FILL:" outside library/_templates/. Each one
-     is a setup step not done yet. --kit skips this part; only the kit's own repo uses it.
+  6. Setup is finished. --kit skips this part; only the kit's own repo uses it.
+     - CLAUDE.md has the kit's shape, the headings Never and Rules. A CLAUDE.md the project had before the kit
+       was copied in fails here until its rules are merged into that shape.
+     - One board was picked: not both board/ and .github/ISSUE_TEMPLATE/, and no "<!-- board:" comment left.
+     - No fill-in mark is left in a page or a config file: the text "<FILL:" outside library/_templates/.
 
 Standard library only.
 """
@@ -115,6 +118,16 @@ def main() -> int:
                                 "folder for its subject")
 
     if not kit:
+        rules_page = root / "CLAUDE.md"
+        if rules_page.is_file():
+            have = headings(rules_page.read_text(encoding="utf-8", errors="replace"))
+            for name in ("Never", "Rules"):
+                if name not in have:
+                    problems.append(f"CLAUDE.md: no \"## {name}\" heading. It is not in the kit's shape: merge its "
+                                    "rules into the kit's CLAUDE.md")
+        if (root / "board/README.md").is_file() and (root / ".github/ISSUE_TEMPLATE").is_dir():
+            problems.append("Both board/ and .github/ISSUE_TEMPLATE/ are here. Pick one board: "
+                            "python3 -I tools/init.py board github, or board local")
         for folder, names, files in os.walk(root):
             rel = Path(folder).relative_to(root).as_posix()
             names[:] = sorted(n for n in names if n not in {".git", "node_modules"}
@@ -130,6 +143,9 @@ def main() -> int:
                 for number, line in enumerate(lines, 1):
                     for mark in re.findall(r"<FILL:[^>]*>?", line):
                         problems.append(f"{page.relative_to(root).as_posix()}:{number}: not filled yet: {mark}")
+                    if re.search(r"<!-- board:(github|local) -->", line):
+                        problems.append(f"{page.relative_to(root).as_posix()}:{number}: a board line not settled "
+                                        "yet. Run python3 -I tools/init.py board github, or board local")
 
     for line in problems:
         print(line)

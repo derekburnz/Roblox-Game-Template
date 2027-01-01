@@ -40,7 +40,7 @@
 #             size although CI is green)                                                    phone-overlap-and-clipping
 #   xray      an added code line that uses AdornShading.XRay or XRayShaded: reported to
 #             turn iPhone and iPad screens black or pink and lock them up                   fix-did-not-hold
-#   decision  a change that adds an entry to docs/decisions.md, which is closed: each
+#   decision  a change that adds an entry to one shared docs/decisions.md: each
 #             decision is a file of its own in docs/decisions/                              merge-conflicts-hot-files
 #
 # A change that is right although a check says no (a real vendor update, a UI helper that draws nothing, a window an
@@ -88,8 +88,18 @@ LEAK_EMAIL_OK='@(example\.|users\.noreply\.github\.com|noreply\.|[A-Za-z0-9.-]*\
 
 # How many lines the closed decisions file holds from its first entry on, blank ones left out. The words
 # above the entries may change, and so may an old entry in place (a link put right); a new one makes the count grow.
+# A file with no "## Decided" heading (one made anew in a repo that never had it) is counted whole.
 decision_lines() { # commit
-	git show "$1:$DECISIONS_FILE" 2>/dev/null | sed -n '/^## Decided/,$p' | grep -c '[^[:space:]]' || true
+	local text
+	text=$(git show "$1:$DECISIONS_FILE" 2>/dev/null) || {
+		echo 0
+		return
+	}
+	if grep -q '^## Decided' <<<"$text"; then
+		sed -n '/^## Decided/,$p' <<<"$text" | grep -c '[^[:space:]]' || true
+	else
+		grep -c '[^[:space:]]' <<<"$text" || true
+	fi
 }
 
 # Does a switch's code-map line name something that proves it, and is that file there? A spec, a gate scene or one of
@@ -270,7 +280,7 @@ run_checks() { # BASE HEAD: prints each miss, returns 1 when there is one
 	# decision: the old decisions file is closed, a new entry is a file of its own
 	if printf '%s\n' "$changed" | grep -q "	$DECISIONS_FILE\$" &&
 		[ "$(decision_lines "$head")" -gt "$(decision_lines "$base")" ]; then
-		miss decision "$DECISIONS_FILE" "$DECISIONS_FILE is closed and gained an entry: two pull requests that add to it conflict. Fix: git checkout origin/main -- $DECISIONS_FILE, and put the entry in a new file docs/decisions/<date>-<issue>-<key>.md (docs/decisions/README.md)."
+		miss decision "$DECISIONS_FILE" "$DECISIONS_FILE gained an entry, and decisions are one file each: two pull requests that add to one file conflict. Fix: take the entry out again (git checkout origin/main -- $DECISIONS_FILE, or git rm it when main has no such file) and put it in a new file docs/decisions/<date>-<issue>-<key>.md (docs/decisions/README.md)."
 	fi
 
 	# the closed lists: no key may be added to KEYS or OFF_BY_DEFAULT in LiveFlags.luau

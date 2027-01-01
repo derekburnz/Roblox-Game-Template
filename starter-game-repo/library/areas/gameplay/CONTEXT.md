@@ -8,7 +8,7 @@ One job: build or fix one `gameplay` issue in Luau, server authoritative, behind
 - Reference, always: skills `luau-conventions`, `remote-security-checklist` and `merge-and-publish`.
 - Reference, by kind of work:
   - a purchase or anything random: skill `monetization-policy`
-  - save shape: `SaveSchema.luau` in the game's `src/shared/`, and the "Claim work" rule for shared files
+  - save shape: `SaveSchema.luau` in the game's shared folder, and the "Claim work" rule for shared files
   - tests: skill `roblox-testing`
   - a client screen too: `library/areas/ui/CONTEXT.md` (and claim the UI part)
   - an engine API you have not used: skill `roblox-dev-skill`

@@ -1,24 +1,32 @@
 # Worked examples
 
-How each piece of this template is used, step by step. Every example is taken from the first game made with it
-(a cat-catching cafe game, Nov 2026), with its own names swapped for placeholders. `<game-slug>` is the game folder
-name and `<GamePrefix>` the code prefix that `tools/init-game.sh` filled in.
+How each piece of this setup is used, step by step. Every example comes from the first games made with it, with
+their own names swapped for placeholders. `<game-slug>` is the game folder name and `<GamePrefix>` the code prefix
+that `tools/init-game.sh` filled in. Tool paths are in `tools.md`.
 
 ## 1. A feature, from ask to live
 The owner writes in the project chat: "players leave before their first catch, make it faster".
-1. **Issue.** The coordinator opens a Task issue with the `gameplay` label and routes it to a design thread.
-2. **Spec.** a design thread writes a one-page spec (skill `gdd-onepager`) in `docs/design/<game-slug>/`: what changes,
-   the switch name (`fasterFirstCatch`), and how the funnel will show it worked.
-3. **Build.** a gameplay thread claims the issue, adds `fasterFirstCatch` to `LiveFlags.KEYS` and `OFF_BY_DEFAULT`,
-   builds on a `claude/` branch, runs the gate (`./check.sh`, or `tools/cloudcheck` in a cloud thread) and opens a PR
-   with a test plan and "Closes #n".
-4. **Review.** Review-QA reviews the PR at its head (skills `remote-security-checklist`, `luau-conventions`),
-   asks Sync-Agent for a Studio check if the change is visual, then arms auto-merge.
-5. **Live.** The merge publishes to new servers by itself (`publish.yml`). Within the hour a gameplay thread runs
-   `flags.yml` with `set fasterFirstCatch true`. The off switch stays, so `set fasterFirstCatch false` rolls it back
-   in about a minute without a publish.
-6. **Read.** Two days later a growth thread runs `analytics.yml` and compares the onboarding funnel before and after
-   (playbook `benchmark-sheet.md`).
+1. **Issue.** The coordinator opens a Task issue (the form's headings: goal, files, read first, steps, done means)
+   with the `design` label and starts a design thread on it.
+2. **Spec.** The design thread writes a one-page spec (skill `gdd-onepager`) in `docs/design/<game-slug>/`: what
+   changes, the switch name (`fasterFirstCatch`) and how the funnel will show it worked. The coordinator files the
+   build issue from it, label `gameplay`.
+3. **Build.** A gameplay thread claims the issue (`claim.sh`) and adds three small files, never a line in a shared
+   list: the switch `src/shared/LiveFlagSwitches/fasterFirstCatch.luau` (`return { default = "off" }`), its go-live
+   line `docs/growth/go-live/fasterFirstCatch.md` and its code-map line in `library/_shared/code-map/`, which names
+   the spec that proves it. The rules go in a pure `*Rules.luau` module with a spec. It runs `prepush.sh` and opens
+   a PR with a test plan, the three Proof lines and "Part of #n".
+4. **Review.** Review-QA reads the PR at its head (skills `code-review-checklist`, `remote-security-checklist`) and
+   on a PASS arms auto-merge. The thread that wrote it never merges it.
+5. **Dev.** The merge publishes to the dev experience by itself and the new switch turns on there by itself. The
+   thread looks at the change in the dev game, then closes the issue.
+6. **Live.** The batch goes to live as `rules.md` section 5 says: `publish.yml` with `target=live`, the commit that
+   was checked on dev and `owner_go_ahead`, then `flags.yml` to turn the switch on in live. The off state stays in
+   the code, so `set fasterFirstCatch false` rolls it back in about a minute with no publish.
+7. **Read.** Two days later a growth thread runs `analytics.yml` and compares the onboarding funnel before and
+   after (playbook `benchmark-sheet.md`).
+8. **Clean up.** After two weeks on in live with no trouble, the switch and its off path are taken out (skill
+   `routine-upkeep`).
 
 ## 2. A switch read at server start
 A seasonal prop that is built once when a server starts reads its switch after the first store read:
@@ -32,12 +40,12 @@ every new server, and the prop goes up everywhere. The first game shipped exactl
 
 ## 3. A Studio check on the owner's PC
 Review-QA needs a look at a new menu on a phone screen.
-1. It sends Sync-Agent the steps through the coordinator: build from main, open the menu, screenshot at phone size.
-2. Sync-Agent starts Remote Control on the owner's PC (name and folder are in memory), pulls the game repo, runs
+1. It sends the Sync thread the steps through the coordinator: build from main, open the menu, screenshot at phone size.
+2. The Sync thread starts Remote Control on the owner's PC (name and folder are in memory), pulls the game repo, runs
    `rojo build -o Dev.rbxlx`, opens the local file in Studio and runs the steps. It never opens or saves the
    published place.
-3. Phone sizes need the Device Simulator, which needs computer use on Studio: Sync-Agent asks the owner once.
-4. Sync-Agent sends back the pictures and the commit it tested.
+3. Phone sizes need the Device Simulator, which needs computer use on Studio: the Sync thread asks the owner once.
+4. It sends back the pictures and the commit it tested. One session uses Studio at a time.
 
 ## 4. A short story video with the narrator voice
 a growth thread's Social Video helper plans it; a motion-fx thread renders it.
@@ -53,7 +61,7 @@ a growth thread's Social Video helper plans it; a motion-fx thread renders it.
 
 ## 5. The game page video
 1. Copy `library/areas/motion-fx/video-tools/page-video/shots.example.txt` and list the takes, best moment first.
-2. Sync-Agent records each take on the owner's PC (`video-tools/recording-tips.md`): real gameplay, no text, no tips
+2. The Sync thread records each take on the owner's PC (`video-tools/recording-tips.md`): real gameplay, no text, no tips
    or other players' names in frame.
 3. `video-tools/page-video/cut.sh RAW_DIR shots.txt` makes the 20 second 1920x1080 cut. The owner uploads it.
 
@@ -73,13 +81,15 @@ the onboarding funnel is the next thing to fix.
 - **Badges:** add a line to `tools/opencloud/badges.txt`, run `badges` with `create <key>`. Creates are free only.
 
 ## 8. An uploaded picture that does not show
-1. Upload with `upload-asset` (group-owned when a group owns the game).
+1. Look at the picture first (`library/areas/review-qa/image-gate.md`), add its sha256 line to
+   `.github/upload-allow.txt` in a small PR that merges itself, then upload with `upload-asset` (group-owned when a
+   group owns the game).
 2. Run `run-luau` with `AssetCheck.luau` and the new ids. `fetch=Success ours=true` is ready to ship. `fetch=Failure`
    is still in moderation; `ours=false` needs a re-upload owned by the group.
 3. The first game found 72 user-owned pictures this way that had been silently blank for days behind fallback icons.
 
 ## 9. A restart
-Only on the owner's word. Check the build you want is already published, then run `restart-servers` with
+Only on the owner's own fresh words for that restart; an older yes never covers it. Check the build you want is already published, then run `restart-servers` with
 `warn_players` on (an in-game countdown of 10 and 2 minutes, 30 seconds, then now). Note the player count before and
 a minute after, and tell the owner both.
 
