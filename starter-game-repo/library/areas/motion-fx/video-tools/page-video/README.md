@@ -4,7 +4,7 @@
 
 ## Steps
 1. Write the shot list first (copy `shots.example.txt`): which takes, in which order, how long each. The best moment goes first.
-2. Sync-Agent records each take on the owner's PC, one file per take named `<take>.mp4` (see `../recording-tips.md`).
+2. Record each take in your own Remote Control session on the owner's PC, one file per take named `<take>.mp4` (see `../recording-tips.md`).
 3. Watch each raw take and set its `start` in the shot list.
 4. Run the script. `OUT=path/to/file.mp4` sets the output.
 5. Check the result frame by frame for a stray pop-up or name tag, then give the file to the owner. The owner uploads it.

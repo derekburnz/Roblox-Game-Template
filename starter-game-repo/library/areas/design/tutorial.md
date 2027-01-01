@@ -4,7 +4,7 @@
 Designs the first session: the first 20 seconds, the first minute and the first five minutes. A helper, not a thread: a design thread takes this mode for any issue that touches the start of the game. Files go in `library/areas/design/tutorial.md`.
 
 ## 2. Model
-Opus 5.5 medium, the same as a design thread. Use Fable 5.2 for a full redesign of the start, because the first minute decides whether the game lives.
+The thread's own, the same as a design thread (`library/coordinator/CONTEXT.md` section 2). A full redesign of the start gets the strongest model the project runs, because the first minute decides whether the game lives.
 
 ## 3. Read first
 1. `library/areas/design/CONTEXT.md`.

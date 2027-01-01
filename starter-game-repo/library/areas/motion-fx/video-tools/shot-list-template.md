@@ -1,6 +1,6 @@
 # Shot list (template)
 
-Copy this for each batch of clips. a motion-fx thread or the Social Video helper writes it, Sync-Agent records from it, and the cut scripts turn the raw takes into files.
+Copy this for each batch of clips. A motion-fx thread or the Social Video helper writes it, the motion-fx thread records from it in its own Remote Control session on the owner's PC, and the cut scripts turn the raw takes into files.
 
 ## Batch
 - **For:** [social clips for the week of ____ | the game page video]
@@ -30,4 +30,4 @@ For each clip say what to do if the planned moment is too slow to get (a fallbac
 | ____ | ____ | ____ | ____ |
 
 ## Hand-back
-Sync-Agent replies with: the raw file path for each clip, which takes are best, and anything that could not be filmed and why.
+The recording thread writes down: the raw file path for each clip, which takes are best, and anything that could not be filmed and why.

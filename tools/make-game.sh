@@ -28,6 +28,9 @@ STARTER=$HERE/starter-game-repo
 	exit 1
 }
 
+# The four names are checked before anything is copied, so a bad one leaves nothing behind.
+bash "$STARTER/tools/init-game.sh" --check "$@"
+
 mkdir -p "$TARGET"
 TARGET=$(cd "$TARGET" && pwd)
 case "$TARGET/" in "$HERE"/*)

@@ -22,7 +22,7 @@ Per PR:
 1. Launch blockers first, then oldest. Skip `on-hold`.
 2. `git fetch origin main pull/N/head:prN`; `git diff --stat $(git merge-base origin/main prN) prN` first (a formatter run from the wrong folder adds hundreds of lines), then the diff. `git merge-tree --write-tree origin/main prN` for conflicts.
 3. A head that only merged main in: compare the `+`/`-` lines against the head you passed; nothing else differs means SAME_CODE.
-4. Run the gate pieces and the tests for what the PR touches; CI is the judge. A UI, effects or motion PR carries its screens line (`library/_shared/rules.md` section 4), else CHANGES NEEDED.
+4. Run the gate pieces and the tests for what the PR touches; CI is the judge.
 5. Run your lines of `library/vault/checks.md` for the PR's kind. A miss on a **fail** line is CHANGES NEEDED, and the verdict names the vault page. A change against a dated call on a preference page is CHANGES NEEDED with the line quoted. Then review in this order:
    1. remotes: type, range, catalog id, ownership, state, distance, rate limit, no yield between check and spend, text filtered
    2. saves: default and clamp per field, old server with new save and new code with old save, no double reward

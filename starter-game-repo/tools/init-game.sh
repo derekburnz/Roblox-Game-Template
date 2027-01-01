@@ -3,6 +3,7 @@
 #
 #   tools/init-game.sh <game-slug> <GamePrefix> "<Game Name>" <owner>/<game-repo>
 #   example: tools/init-game.sh sky-farm SkyFarm "Sky Farm" someuser/sky-farm
+#   tools/init-game.sh --check <the same four>    only checks the names, changes nothing
 #
 #   game-slug    lower case with hyphens; becomes the folder games/<game-slug>/ and assets/<game-slug>/
 #   GamePrefix   PascalCase code name; prefixes asset names and the DataStore names
@@ -15,17 +16,37 @@
 # owner's answers and the ids; library/_tools/walk.py lists them.
 set -euo pipefail
 
+# --check first: only check the four names and change nothing (tools/make-game.sh in the template runs this
+# before it copies anything, so a bad name never leaves a half-made repo behind).
+CHECK_ONLY=0
+if [ "${1:-}" = "--check" ]; then
+	CHECK_ONLY=1
+	shift
+fi
+
 SLUG=${1:?game slug, for example sky-farm}
 PREFIX=${2:?code prefix, for example SkyFarm}
 NAME=${3:?game name, for example "Sky Farm"}
 REPO=${4:?owner/repo, for example someuser/sky-farm}
 
-case "$SLUG" in *[!a-z0-9-]* | "") echo "slug must be lower case letters, digits and hyphens" >&2; exit 2 ;; esac
-case "$PREFIX" in *[!A-Za-z0-9]* | "") echo "prefix must be letters and digits only" >&2; exit 2 ;; esac
-case "$REPO" in */*) ;; *) echo "repo must look like owner/name" >&2; exit 2 ;; esac
+case "$SLUG" in *[!a-z0-9-]* | "" | -* | *-) echo "slug must be lower case letters, digits and hyphens, for example sky-farm" >&2; exit 2 ;; esac
+case "$PREFIX" in *[!A-Za-z0-9]* | "" | [0-9]*) echo "prefix must be letters and digits only and start with a letter, for example SkyFarm" >&2; exit 2 ;; esac
+case "$NAME" in "" | *'
+'*) echo "game name must be one line of plain words, for example \"Sky Farm\"" >&2; exit 2 ;; esac
+case "$REPO" in */*/* | */ | /*) echo "repo must look like owner/name" >&2; exit 2 ;; */*) ;; *) echo "repo must look like owner/name" >&2; exit 2 ;; esac
+case "$REPO" in *[!A-Za-z0-9._/-]*) echo "repo must look like owner/name" >&2; exit 2 ;; esac
+[ "$CHECK_ONLY" = 1 ] && exit 0
 [ -d games/GAME_SLUG ] || { echo "games/GAME_SLUG not found: run from the repo root, once" >&2; exit 1; }
 
-git_mv() { if git rev-parse --is-inside-work-tree >/dev/null 2>&1; then git mv "$1" "$2"; else mv "$1" "$2"; fi; }
+# Move a path. With git only when git already tracks it: files just copied into a clone are not in git yet, and
+# `git mv` refuses those ("source directory is empty").
+git_mv() {
+	if git rev-parse --is-inside-work-tree >/dev/null 2>&1 && [ -n "$(git ls-files -- "$1" | head -n 1)" ]; then
+		git mv "$1" "$2"
+	else
+		mv "$1" "$2"
+	fi
+}
 git_mv games/GAME_SLUG "games/$SLUG"
 # The skills and agent definitions ship in dot-claude/ so the template can be edited freely. Claude reads
 # them from .claude/, so they move there now.

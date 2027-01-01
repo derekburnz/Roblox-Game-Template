@@ -6,7 +6,7 @@ Buffer is a scheduling tool that cross-posts one video to several apps (TikTok, 
 **The owner approves every push.** Claude prepares the draft, the caption and the slot. Nothing is queued, moved or published until the owner says so for that video. A public post cannot be taken back, and it goes out under the owner's name.
 
 ## Flow
-1. **Draft.** The finished video file is saved in `library/areas/growth/` (finals only) and its path is given to the coordinator, with the caption and the proposed slot.
+1. **Draft.** The finished video file is saved in the shared folder `work/<issue>-<name>/` (videos never go in git, `library/_shared/media.md`) and its path is given to the coordinator, with the caption and the proposed slot.
 2. **The owner's OK,** for that video, in their own words.
 3. **Queue.** In the owner's signed-in browser, with their say for this job: add the video to Buffer for each app, paste the caption, set the slot. Never type a password or a code. If a login prompt appears, stop and tell the owner.
 4. **Check.** Read the queue back: the right video, the right caption per app, the right time in the owner's time zone.

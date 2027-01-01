@@ -17,7 +17,7 @@ Do this once, before the steps above. The owner's answers to the setup questions
    - `library/memory/project-instructions.md` and `project-memory.md`: the text the owner pastes into the project.
    - `library/_shared/ids-and-secrets.md` and `library/areas/sync/studio-pc.md`: leave these marks until the experiences and the PC exist, then fill them the same day.
 2. Read the lines marked "(starter default)" in `library/vault/preferences/` to the owner in one message. Take the mark off each line they keep, and change the ones they change.
-3. Send it as one documents pull request. Setup is done when `walk.py` prints no problem.
+3. Send it as one documents pull request. It holds `owner.md`, so it does not merge by itself: start Review-QA (step 3 above) and send it the pull request. Setup is done when `walk.py` prints no problem.
 4. Walk the owner through `docs/setup-guide.md`: two experiences, the key, the required checks. Nothing publishes before that.
 
 A brand new game (no issues yet) starts with one `design` thread on `library/areas/design/planning.md`: it ends when the owner agrees to the one-page design, and the build issues follow from it.

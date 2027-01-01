@@ -1,6 +1,6 @@
 # CONTEXT.md shape (the contract of one area)
 
-Copy these headings for a new area, and keep an old one to them: `python3 -I tools/init.py area <name> "<kinds of work>"` makes the copy, and `python3 -I library/_tools/walk.py` checks the headings. Keep the page under 8 KB, because a thread reads all of it before its issue. A fact has one home: link `library/_shared/rules.md`, a skill or a vault page instead of saying it again.
+Copy these headings into `library/areas/<name>/CONTEXT.md` for a new area, and keep an old one to them: `python3 -I library/_tools/walk.py` checks the headings. Keep the page under 8 KB, because a thread reads all of it before its issue. A fact has one home: link `library/_shared/rules.md`, a skill or a vault page instead of saying it again.
 
 ```
 # <FILL: area>: <FILL: the kinds of work that land here>

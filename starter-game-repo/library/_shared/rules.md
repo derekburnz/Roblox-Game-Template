@@ -76,7 +76,7 @@ One short, fresh thread per small issue. The coordinator starts it with a brief 
 | The PR changes | Review |
 |---|---|
 | Only plain documents: `.md` under `docs/` or `library/`, a skill's `.md`, `README.md` | None. It merges by itself once its checks pass. Open it ready for review and end. |
-| Plain documents, with a path that names a store page, price, odds or the go-live list | Review-QA |
+| Plain documents, with a path that names a store page, price, odds or the go-live list, or `library/_shared/owner.md` (the owner's standing words) | Review-QA |
 | Only `docs/` files that are not plain documents (pictures, data), or only turns switches off | Any thread that did not write it |
 | A few lines of code in one file, with no price, odds, save or remote change | Review-QA, a short review ahead of bigger PRs |
 | Scripts, `.github/`, tools, `CLAUDE.md`, `AGENTS.md`, `.claude/` settings, hooks or agents, prices, odds, store text, all other code | Review-QA |

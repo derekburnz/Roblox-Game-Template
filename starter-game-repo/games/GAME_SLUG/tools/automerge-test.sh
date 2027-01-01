@@ -201,7 +201,7 @@ docs '[{"filename":"library/areas/ui/CONTEXT.md"},{"filename":"docs/a.md"},{"fil
 PUBLISH=no expect yes "plain documents with no label"
 docs '[{"filename":"library/areas/ui/CONTEXT.md"}]'
 DOCS_AUTOMERGE=false PUBLISH=no expect no "plain documents with DOCS_AUTOMERGE false"
-for f in library/_tools/links.py library/_tools/media.sh docs/x.json library/areas/gameplay/tool.py CLAUDE.md AGENTS.md CHOICES.md .claude/settings.json .claude/hooks/hard-rules.sh .claude/agents/x.md .claude/skills/x/run.sh .github/workflows/check.yml games/GAME_SLUG/src/x.luau docs/growth/store-page.md docs/design/GAME_SLUG/prices.md library/areas/growth/odds-table.md docs/growth/go-live-checklist.md; do
+for f in library/_tools/links.py library/_tools/media.sh docs/x.json library/areas/gameplay/tool.py CLAUDE.md AGENTS.md CHOICES.md .claude/settings.json .claude/hooks/hard-rules.sh .claude/agents/x.md .claude/skills/x/run.sh .github/workflows/check.yml games/GAME_SLUG/src/x.luau docs/growth/store-page.md docs/design/GAME_SLUG/prices.md library/areas/growth/odds-table.md docs/growth/go-live-checklist.md library/_shared/owner.md; do
 	docs '[{"filename":"docs/a.md"},{"filename":"'"$f"'"}]'
 	expect no "documents plus $f"
 done

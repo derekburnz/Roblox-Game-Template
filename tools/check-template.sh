@@ -9,8 +9,9 @@
 #
 # 1. The starter as shipped: its library checks pass (links, guides, skills list, tools list, vault pages) and
 #    every workflow and issue form parses.
-# 2. A trial game: tools/make-game.sh builds one in a temp folder. No name token may be left, the library checks
-#    must pass there too, and the scripted checks must pass their own tests.
+# 2. A trial game: tools/make-game.sh builds one in a clone of a new repo, as the README says to. No name token
+#    may be left, the library checks must pass there too, and the scripted checks must pass their own tests. The
+#    other targets are tried as well: a clone with no commit yet, a plain folder, a bad name, a second run.
 # 3. The trial game in git: a pull request that adds a switch with no go-live file must fail the vault checks,
 #    and the same change with its three files must pass.
 # 4. With Node: the trial game's strict type check, unit tests, UI gate and switch script test.
@@ -85,13 +86,58 @@ while IFS= read -r script; do
 done < <(find "$HERE/tools" "$STARTER" -name node_modules -prune -o -type f \( -name '*.sh' -o -name pre-push \) -print)
 "$PY" -I "$STARTER/.github/scripts/labels-check.py" || bad "the labels file"
 
-step "2. a trial game from tools/make-game.sh"
+step "2. a trial game from tools/make-game.sh, into a clone as the README says"
+# The target is a clone of a repo as GitHub's "new repository" page makes it: a README, a LICENSE and a .gitignore
+# on main. The copied files are not in git yet there, which a plain folder never shows.
+ident() { git -C "$1" config user.email trial@example.invalid && git -C "$1" config user.name "Template check"; }
+ORIGIN=$WORK/origin.git
+git init -q --bare -b main "$ORIGIN"
+git init -q -b main "$WORK/seed"
+ident "$WORK/seed"
+(
+	cd "$WORK/seed"
+	printf '# trial-game\n' >README.md
+	printf 'A licence the owner picked.\n' >LICENSE
+	printf 'node_modules/\n' >.gitignore
+	git add -A
+	git commit -q -m "Initial commit"
+	git -c push.negotiate=false push -q "$ORIGIN" main
+)
 TRIAL=$WORK/trial-game
+git clone -q "$ORIGIN" "$TRIAL"
+ident "$TRIAL"
 bash "$HERE/tools/make-game.sh" "$TRIAL" trial-game TrialGame "Trial Game" someone/trial-game >"$WORK/make.log" 2>&1 || {
 	cat "$WORK/make.log" >&2
-	bad "tools/make-game.sh"
+	bad "tools/make-game.sh into a clone"
 }
 tail -n 4 "$WORK/make.log"
+grep -q 'A licence the owner picked' "$TRIAL/LICENSE" || bad "the target's own LICENSE was replaced"
+
+step "2. the other targets: an empty clone, a plain folder, a bad name, a second run"
+made() { # folder slug: the names were filled in and the skills folder moved
+	[ -d "$1/games/$2/src" ] && [ ! -e "$1/games/GAME_SLUG" ] && [ -d "$1/.claude/skills" ] && [ ! -e "$1/dot-claude" ]
+}
+git init -q -b main "$WORK/empty-clone"
+bash "$HERE/tools/make-game.sh" "$WORK/empty-clone" other-game OtherGame "Other Game" someone/other-game >"$WORK/make2.log" 2>&1 &&
+	made "$WORK/empty-clone" other-game || {
+	tail -n 5 "$WORK/make2.log" >&2
+	bad "tools/make-game.sh into a clone with no commit yet"
+}
+bash "$HERE/tools/make-game.sh" "$WORK/plain" plain-game PlainGame "Plain Game" someone/plain-game >"$WORK/make3.log" 2>&1 &&
+	made "$WORK/plain" plain-game || {
+	tail -n 5 "$WORK/make3.log" >&2
+	bad "tools/make-game.sh into a plain folder"
+}
+if bash "$HERE/tools/make-game.sh" "$WORK/bad-name" Bad_Slug BadName "Bad Name" someone/bad-name >/dev/null 2>&1; then
+	bad "a bad game slug was accepted"
+elif [ -e "$WORK/bad-name" ]; then
+	bad "a bad game slug left files behind in the target"
+fi
+if bash "$HERE/tools/make-game.sh" "$WORK/plain" plain-game PlainGame "Plain Game" someone/plain-game >/dev/null 2>&1; then
+	bad "a second run into a folder that holds a game was not refused"
+fi
+echo "an empty clone and a plain folder: made. A bad name: refused, nothing left behind. A second run: refused."
+
 left=$(grep -rIlE 'GAME_SLUG|GAME_PREFIX|<game-slug>|<GamePrefix>|<Game Name>|<owner>/<game-repo>' "$TRIAL" \
 	--exclude=init-game.sh --exclude-dir=node_modules || true)
 [ -z "$left" ] || {
@@ -110,9 +156,6 @@ bash "$TRIAL/games/trial-game/tools/automerge-test.sh" | tail -n 1 || bad "the a
 step "3. the trial game in git: the vault checks on a real change"
 (
 	cd "$TRIAL"
-	git init -q -b main .
-	git config user.email trial@example.invalid
-	git config user.name "Template check"
 	git add -A
 	git commit -q -m "Trial game"
 	bash games/trial-game/tools/vault-checks.sh --selftest | tail -n 1

@@ -1,6 +1,6 @@
 # video-tools
 
-Scripts and templates for making videos of the game. a motion-fx thread owns this folder. Each tool has a short README.
+Scripts and templates for making videos of the game. A motion-fx thread owns this folder. Each tool has a short README.
 
 | Path | What it is |
 |---|---|
@@ -12,9 +12,9 @@ Scripts and templates for making videos of the game. a motion-fx thread owns thi
 The fully animated story format (scenes rendered from scripts, with a voice and word captions) is assembled with the tools in `library/areas/growth/story-kit/`.
 
 ## Who does what
-1. a growth thread (its Social Video helper) plans the video and writes the script and caption. See `library/areas/growth/playbooks/short-video-format.md`.
-2. Sync-Agent records real gameplay from a shot list.
-3. a motion-fx thread cuts with these tools and checks the result.
+1. A growth thread (its Social Video helper) plans the video and writes the script and caption. See `library/areas/growth/playbooks/short-video-format.md`.
+2. A motion-fx thread records real gameplay from a shot list, in its own Remote Control session on the owner's PC.
+3. The same thread cuts with these tools and checks the result.
 4. The owner approves, uploads the page video and says when a social post may go out.
 
 ## Rules

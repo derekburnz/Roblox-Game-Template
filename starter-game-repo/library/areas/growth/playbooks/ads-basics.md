@@ -50,7 +50,7 @@ Starting rules of thumb from a first game (replace with your own once you have d
 ## What Growth does and does not do
 - Does: read the tables when asked, recommend which ads to cut or copy, brief a model thread on new pictures.
 - Does not: spend, change a budget, start or stop a campaign, or report on ads the owner did not ask about.
-- Spend and results are money numbers. They stay in the private library.
+- Spend and results are money numbers. They stay in the shared folder `work/<issue>-<name>/`, never in a repo.
 
 ## Sources
 Roblox Creator Docs: the Ads Manager and Discovery pages (official). The auction steps above are a summary of how Ads Manager describes sponsored tiles; re-read the page before relying on a detail.

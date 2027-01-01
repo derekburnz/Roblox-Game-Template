@@ -6,8 +6,7 @@ One job: do what reaches outside a task thread's own branch: file each note as a
 - Working: `library/areas/sync/status.md` (read it right after this file), notes from the coordinator, sync asks.
 - Reference, by kind of job:
   - filing an issue: `library/_templates/issue.md`, `library/_shared/code-map.md`, `library/_shared/skills.md` and `library/_shared/tools.md` (name the skills in Read first and the tools in Steps)
-  - any Studio job: `library/areas/sync/studio-pc.md`, skills `studio-test-movement`, `roblox-dev-skill` and `roblox-doctor`
-  - a recording: `library/areas/motion-fx/video-tools/recording-tips.md`
+  - matching the Studio copy on the PC: `library/areas/sync/studio-pc.md`, skills `roblox-dev-skill` and `roblox-doctor`
   - a library or memory sync: `library/areas/sync/library-and-sync.md`
 
 Do NOT load: game code beyond the files an issue must name, other areas' folders beyond the job's own file.

@@ -4,7 +4,7 @@
 Finds what is working on Roblox right now, so the Planning agent's ideas rest on evidence. A helper, not a thread: the planning thread runs it as a mode or a subagent. Files go in `library/areas/design/idea-research.md`.
 
 ## 2. Model
-Sonnet 5.5 for gathering. The judgment about which idea to pick stays with the planning thread on Fable 5.2.
+The thread's own (`library/coordinator/CONTEXT.md` section 2). Gathering is routine work; the judgment about which idea to pick stays with the planning thread.
 
 ## 3. Read first
 `library/areas/design/planning.md` and `library/areas/growth/playbooks/home-recommendations.md`.

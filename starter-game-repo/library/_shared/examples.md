@@ -39,16 +39,18 @@ Without `waitReady`, a plain (default-on) switch that is off in the store still 
 every new server, and the prop goes up everywhere. The first game shipped exactly that bug once.
 
 ## 3. A Studio check on the owner's PC
-Review-QA needs a look at a new menu on a phone screen.
-1. It sends the Sync thread the steps through the coordinator: build from main, open the menu, screenshot at phone size.
-2. The Sync thread starts Remote Control on the owner's PC (name and folder are in memory), pulls the game repo, runs
-   `rojo build -o Dev.rbxlx`, opens the local file in Studio and runs the steps. It never opens or saves the
+A UI thread needs a look at its new menu on a phone screen before review. The check is its own, never the Sync
+thread's and never the owner's (`rules.md` section 6).
+1. It asks the thread using Studio for its turn, then starts its own Remote Control session on the owner's PC (the
+   PC's name and folder are in `library/areas/sync/studio-pc.md`).
+2. It moves the clone to its commit, runs `rojo build default.project.json -o <scratch>/<GamePrefix>_q<sha>.rbxl`,
+   opens that local file in Studio, sets the phone size from Lua and runs the steps. It never opens or saves the
    published place.
-3. Phone sizes need the Device Simulator, which needs computer use on Studio: the Sync thread asks the owner once.
-4. It sends back the pictures and the commit it tested. One session uses Studio at a time.
+3. It posts the pictures and the commit it tested on the pull request, then closes Studio.
+4. What Studio cannot show (real touch, a real phone's speed) goes in the end report as not checked.
 
 ## 4. A short story video with the narrator voice
-a growth thread's Social Video helper plans it; a motion-fx thread renders it.
+A growth thread's Social Video helper plans it; a motion-fx thread renders it.
 1. Write `videos/<slug>/script.txt` by the rules in `library/areas/growth/playbooks/short-video-format.md`.
 2. Voice it: `python3 library/areas/growth/story-kit/src/kokoro_voice.py <workspace> <slug>`. The default is the
    voice the first game's owner picked by ear: Kokoro `am_adam` raised 4 semitones with a 0.08 wobble, the free
@@ -61,8 +63,8 @@ a growth thread's Social Video helper plans it; a motion-fx thread renders it.
 
 ## 5. The game page video
 1. Copy `library/areas/motion-fx/video-tools/page-video/shots.example.txt` and list the takes, best moment first.
-2. The Sync thread records each take on the owner's PC (`video-tools/recording-tips.md`): real gameplay, no text, no tips
-   or other players' names in frame.
+2. The motion-fx thread records each take in its own Remote Control session on the owner's PC
+   (`video-tools/recording-tips.md`): real gameplay, no text, no tips or other players' names in frame.
 3. `video-tools/page-video/cut.sh RAW_DIR shots.txt` makes the 20 second 1920x1080 cut. The owner uploads it.
 
 ## 6. The daily numbers

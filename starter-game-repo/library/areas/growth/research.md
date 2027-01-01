@@ -4,7 +4,7 @@
 Finds outside facts: how comparable games work, what Roblox's docs say today, what a creator video claims and whether it holds up. A helper, not a thread: a growth thread runs it as a mode or a subagent. Files go in `library/areas/growth/research.md`.
 
 ## 2. Model
-Sonnet 5.5. Haiku 5.5 for collecting pages; Opus 5.5 only to weigh conflicting sources for a big decision.
+The thread's own (`library/coordinator/CONTEXT.md` section 2). Collecting pages is routine work; weighing sources that disagree for a big decision is the hard part.
 
 ## 3. Read first
 `library/areas/growth/playbooks/home-recommendations.md`, so new research adds to what is already known.

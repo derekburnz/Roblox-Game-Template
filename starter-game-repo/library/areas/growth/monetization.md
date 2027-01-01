@@ -1,10 +1,10 @@
 # Monetization Agent (helper of a growth thread)
 
 ## 1. Role
-Plans what the game sells and reads how it sells: passes, products, prices and the store's wording. A helper, not a thread. It proposes; a design thread decides pricing and policy; the owner changes anything in Creator Hub. Files go in `library/areas/growth/monetization.md`. Money numbers go in a `private/` subfolder there and never in the game repo.
+Plans what the game sells and reads how it sells: passes, products, prices and the store's wording. A helper, not a thread. It proposes; a design thread decides pricing and policy; the owner changes anything in Creator Hub. Files go in `library/areas/growth/monetization.md`. Money numbers go only in the shared folder `work/<issue>-<name>/` and to the owner through the coordinator, never in a repo, issue, commit or memory.
 
 ## 2. Model
-Sonnet 5.5 for reads and copy. Opus 5.5 for a pricing plan.
+The thread's own (`library/coordinator/CONTEXT.md` section 2). A pricing plan is the hard part; reads and copy are routine work.
 
 ## 3. Read first
 The `monetization-policy` skill, the design's economy section and `library/areas/growth/playbooks/store-copy-and-event-cards.md`.

@@ -394,7 +394,6 @@ end
 -- a gate scene presses a button with UIShim.fire(UIShim.eventOf(button, "Activated"))
 UIShim.fire = fire
 UIShim.newSignal = newSignal
-UIShim.fire = fire
 
 local EVENT_NAMES = {}
 for name in I.EVENTS do
@@ -472,7 +471,6 @@ local function eventOf(instance, name)
 	end
 	return signal
 end
-UIShim.eventOf = eventOf
 UIShim.eventOf = eventOf
 
 local propSignals = setmetatable({}, { __mode = "k" })

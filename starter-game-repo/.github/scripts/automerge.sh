@@ -28,7 +28,8 @@
 #     library/, a skill's .md file under .claude/skills/, or README.md (QUICK_RE below). Scripts and data files there
 #     (library/_tools/links.py runs in every prepush) still go to Review-QA. CLAUDE.md, AGENTS.md, .claude
 #     settings, hooks and agents, .github and everything in the game still go to Review-QA;
-#   - no path names a store page, price, odds, money or the go-live list (QUICK_SKIP_RE): those stay with Review-QA.
+#   - no path names a store page, price, odds, money or the go-live list, and none is library/_shared/owner.md,
+#     which holds the owner's standing words (QUICK_SKIP_RE): those stay with Review-QA.
 # Draft and `on-hold` still stop it, a merge leaves a comment, and it starts no publish. The repo variable
 # DOCS_AUTOMERGE set to "false" turns it off.
 #
@@ -77,7 +78,7 @@ pr_names() {
 }
 
 QUICK_RE='^((docs|library)/.+\.md|\.claude/skills/[^/]+/[^/]+\.md|\.claude/skills/THIRD_PARTY\.md|README\.md)$'
-QUICK_SKIP_RE='store|price|odds|money|monetiz|robux|go-live'
+QUICK_SKIP_RE='store|price|odds|money|monetiz|robux|go-live|^library/_shared/owner\.md$'
 # True when this pull request may take the quick documents path (the rules are at the top of this file).
 docs_quick() {
 	no() {
@@ -98,7 +99,7 @@ docs_quick() {
 		no "it changes a file outside the plain documents ($(grep -vE "$QUICK_RE" <<<"$names" | head -1))." || return 1
 	fi
 	if grep -qiE "$QUICK_SKIP_RE" <<<"$names"; then
-		no "a path names a store page, price, odds or the go-live list ($(grep -iE "$QUICK_SKIP_RE" <<<"$names" | head -1))." || return 1
+		no "a path names a store page, price, odds, the go-live list or the owner page ($(grep -iE "$QUICK_SKIP_RE" <<<"$names" | head -1))." || return 1
 	fi
 	return 0
 }

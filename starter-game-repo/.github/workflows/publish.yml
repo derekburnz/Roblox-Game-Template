@@ -15,8 +15,10 @@
 # working or the account is locked, so merges can go on with green checks.
 #
 # A publish reaches NEW servers only. Running servers keep their version until they empty or are restarted. Nobody
-# waits for them. Restarting disconnects players, so it happens only on the owner's own fresh words: tick
-# restart_servers on a hand run, or run restart-servers.yml. Leave the repo variable AUTO_RESTART unset.
+# waits for them. Restarting disconnects players, so on live it happens only on the owner's own fresh words for
+# that restart, through restart-servers.yml. A live run here with restart_servers ticked stops before it builds:
+# the standing words that allow a live publish never cover a restart. restart_servers works on dev only. Leave the
+# repo variable AUTO_RESTART unset.
 #
 # Needs: secret ROBLOX_PUBLISH_KEY with universe-places Write on both experiences, and the variables
 # ROBLOX_UNIVERSE_ID, ROBLOX_PLACE_ID (live) and ROBLOX_DEV_UNIVERSE_ID, ROBLOX_DEV_PLACE_ID (dev)
@@ -41,7 +43,7 @@ on:
         options: [Published, Saved]
         default: Published
       restart_servers:
-        description: "Also move running servers onto it. Only on the owner's own fresh words: it disconnects players"
+        description: "Dev only: also move running servers onto it. A live restart is restart-servers.yml, on the owner's fresh words"
         type: boolean
         default: false
       new_switches:
@@ -145,6 +147,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           COMMIT: ${{ github.event_name == 'workflow_dispatch' && inputs.commit || '' }}
           GO_AHEAD: ${{ github.event_name == 'workflow_dispatch' && inputs.owner_go_ahead || '' }}
+          RESTART: ${{ github.event_name == 'workflow_dispatch' && inputs.restart_servers || false }}
         run: |
           if [ -z "$ROBLOX_PUBLISH_KEY" ]; then
             echo "::error::The repo secret ROBLOX_PUBLISH_KEY is missing. Steps: docs/setup-guide.md step 8."
@@ -159,10 +162,25 @@ jobs:
               echo "::error::A live publish needs commit: the full sha that was checked on dev (in that dev run's summary)."
               exit 1
             fi
-            # the commit must have passed the check on main: a live build is never one no check has seen
-            passed=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/check.yml/runs?head_sha=$COMMIT&status=success&per_page=5" --jq '.workflow_runs | length' 2>/dev/null || echo 0)
+            # never a restart from here: the words that allow a live publish may be standing words, and standing
+            # words never cover a restart (CLAUDE.md rule 17). restart-servers.yml asks for fresh words of its own.
+            if [ "$RESTART" = true ]; then
+              echo "::error::A live publish never restarts servers. Run this again with restart_servers off; for a restart, run restart-servers.yml with the owner's own fresh words for that restart. Nothing was built or published."
+              exit 1
+            fi
+            # the commit must be on main: a pull request's commit that never merged has its own passed check
+            # runs, and must not reach live. (main is "ahead" of or "identical" to a commit it contains.)
+            on_main=$(gh api "repos/$GITHUB_REPOSITORY/compare/$COMMIT...main" --jq '.status' 2>/dev/null || echo unknown)
+            if [ "$on_main" != ahead ] && [ "$on_main" != identical ]; then
+              echo "::error::$COMMIT is not a commit of main (compare says: $on_main). Take the sha from a dev publish's summary. Nothing was built or published."
+              exit 1
+            fi
+            # and it must have passed the check as main ran it: a push to main, or the run automerge.sh starts
+            # on main after its own merge. A run on a pull request does not count.
+            passed=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/check.yml/runs?head_sha=$COMMIT&branch=main&status=success&per_page=20" \
+              --jq '[.workflow_runs[] | select(.event == "push" or .event == "workflow_dispatch")] | length' 2>/dev/null || echo 0)
             if [ "${passed:-0}" = 0 ]; then
-              echo "::error::No check run has passed on $COMMIT. Wait for it (or pick the newest commit of main that has one), then run this again. Nothing was built or published."
+              echo "::error::No check run on main has passed on $COMMIT. Wait for it (or pick the newest commit of main that has one), then run this again. Nothing was built or published."
               exit 1
             fi
             echo "- Owner's go-ahead, as written on this run: $(printf '%s' "$GO_AHEAD" | tr -d '`<>|\r\n' | cut -c1-300)" >> "$GITHUB_STEP_SUMMARY"
@@ -247,14 +265,14 @@ jobs:
 
       - name: Warn players in game before the restart (10 and 2 minutes, 30 seconds, now)
         if: >-
-          (github.event_name == 'workflow_dispatch' && inputs.version_type == 'Published' && inputs.restart_servers) ||
+          (github.event_name == 'workflow_dispatch' && inputs.target != 'live' && inputs.version_type == 'Published' && inputs.restart_servers) ||
           (github.event_name != 'workflow_dispatch' && vars.AUTO_RESTART == 'true')
         working-directory: ${{ env.GAME_DIR }}
         run: bash tools/opencloud/restart-countdown.sh
 
-      - name: Restart running servers (hand run with restart_servers, or AUTO_RESTART)
+      - name: Restart running dev servers (hand run to dev with restart_servers, or AUTO_RESTART)
         if: >-
-          (github.event_name == 'workflow_dispatch' && inputs.version_type == 'Published' && inputs.restart_servers) ||
+          (github.event_name == 'workflow_dispatch' && inputs.target != 'live' && inputs.version_type == 'Published' && inputs.restart_servers) ||
           (github.event_name != 'workflow_dispatch' && vars.AUTO_RESTART == 'true')
         working-directory: ${{ env.GAME_DIR }}
         run: bash tools/opencloud/restart-servers.sh

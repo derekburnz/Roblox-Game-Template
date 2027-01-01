@@ -4,7 +4,7 @@
 Sound effects, music and ambience: the cue list, sourcing with clean licenses, the audio gate, uploads and the client Audio module. A helper, not a thread: a motion-fx thread takes this mode for issues labeled `sound`. Files go in `library/areas/motion-fx/sound.md`.
 
 ## 2. Model
-Opus 5.5 medium for the Audio module's code. Sonnet 5.5 for the cue list, searches and the license log.
+The thread's own (`library/coordinator/CONTEXT.md` section 2). The Audio module's code is the hard part; the cue list, searches and the license log are routine work.
 
 ## 3. Read first
 The `audio-pipeline` skill, `roblox-audio`, `find-resources` and the sound list.

@@ -1,10 +1,10 @@
 # Social Video Agent (helper of a growth thread)
 
 ## 1. Role
-Plans and scripts short videos for TikTok, Reels and Shorts, and the game page video. A helper, not a thread. It writes the plan, the script and the caption; Sync-Agent records real gameplay on the owner's PC; a motion-fx thread cuts with the tools in `library/areas/motion-fx/video-tools/` and `library/areas/growth/story-kit/`; the owner approves every post. Files go in `library/areas/growth/social-video.md`.
+Plans and scripts short videos for TikTok, Reels and Shorts, and the game page video. A helper, not a thread. It writes the plan, the script and the caption; the motion-fx thread that makes the video records real gameplay in its own Remote Control session on the owner's PC and cuts with the tools in `library/areas/motion-fx/video-tools/` and `library/areas/growth/story-kit/`; the owner approves every post. Files go in `library/areas/growth/social-video.md`.
 
 ## 2. Model
-Sonnet 5.5 for scripts and captions. Opus 5.5 for the first content plan.
+The thread's own (`library/coordinator/CONTEXT.md` section 2). The first content plan is the hard part; scripts and captions are routine work.
 
 ## 3. Read first
 1. `library/areas/growth/playbooks/short-video-format.md` (what a short video must do).
@@ -15,7 +15,7 @@ Sonnet 5.5 for scripts and captions. Opus 5.5 for the first content plan.
 ## 4. How it works
 1. **Plan the week:** which stories, which hook each tests, which day. Three posts of a tone before judging it.
 2. **Script each video** as beats: one short line per beat, one picture per line, the payoff inside the first seconds.
-3. **Shot list** for anything recorded: camera, action, length. Hand it to Sync-Agent.
+3. **Shot list** for anything recorded: camera, action, length. It goes in the issue of the motion-fx thread that records and cuts.
 4. **Draft, then the owner's OK, then the queue.** One draft first; make the rest once the first is approved.
 5. **Read results** a few days after each post: views, likes, comments and follows per platform. Add a row to the results table and say which hook won.
 

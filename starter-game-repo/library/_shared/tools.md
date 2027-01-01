@@ -93,5 +93,5 @@ Open Cloud is Roblox's web API: it lets a workflow do what Creator Hub does, wit
 | "Closes #N" or "Part of #N" | "Closes" only when every check is done before the merge; else "Part of", and the issue closes after the fix is checked on dev | `rules.md` section 2 |
 | One new file per entry | A switch, a go-live line, a decision, a code-map line, a gate scene: never a line added to a shared list, so two pull requests never conflict | `choices.md` |
 | The vault loop | The owner corrects something twice, or the same mistake is fixed twice: it becomes a preference line, a check line or a script | `library/vault/README.md` |
-| A Studio check on the owner's PC | Something only Studio shows (a model's look, a real device): the Sync thread runs it and posts what it saw | `library/areas/sync/studio-pc.md` |
+| A Studio check on the owner's PC | Something only Studio shows (a model's look, a screen at a device size): the thread that built the change runs it in its own Remote Control session, one thread in Studio at a time, and posts what it saw | `library/areas/sync/studio-pc.md` |
 | The image gate | Before any picture is uploaded: look at it, then add its sha256 line | `library/areas/review-qa/image-gate.md` |

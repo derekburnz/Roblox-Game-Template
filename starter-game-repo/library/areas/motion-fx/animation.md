@@ -4,7 +4,7 @@
 Character and NPC motion: procedural joints, Animation Editor clips, Blender rigs, short camera moves and cutscenes. A helper, not a thread: a motion-fx thread takes this mode for issues labeled `animation`. Files go in `library/areas/motion-fx/animation.md`.
 
 ## 2. Model
-Opus 5.5 medium. A rig design that every character will share is worth high effort once.
+The thread's own (`library/coordinator/CONTEXT.md` section 2). A rig design that every character will share is worth the most care, once.
 
 ## 3. Read first
 The `animation-vfx` skill (sections 1 to 5), `roblox-characters-animation`, and the asset-artist's notes on part names and pivots.

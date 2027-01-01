@@ -5,7 +5,7 @@ description: Review-QA's checklist for any game pull request: severity scale, wh
 
 # Code review checklist
 
-The one list Review-QA (and the `luau-reviewer` helper) works through on every pull request. The severity scale and parts of the Roblox checks are adapted in our words from EL4CTEO/roblox-skills `roblox-code-review` (MIT, `LICENSE-el4cteo`); the rest is our own rules from `CLAUDE.md`. the owner added it on 2026-12-05 (issue 1803, item 1).
+The one list Review-QA (and the `luau-reviewer` helper) works through on every pull request. The severity scale and parts of the Roblox checks are adapted in our words from EL4CTEO/roblox-skills `roblox-code-review` (MIT, `LICENSE-el4cteo`); the rest is our own rules from `CLAUDE.md`.
 
 Deeper lists this one points to, read only when the PR touches that area: `remote-security-checklist` (remotes, saves, text), `monetization-policy` (anything bought), `ui-review` (screens), `asset-pipeline` (models), `roblox-dev-skill/references/security-hardening.md` (exploit patterns, only for a new remote or a purchase). Do not run a second full security pass on top of this one.
 
@@ -48,7 +48,7 @@ Findings: <severity, file:line, what goes wrong for a player, the fix> (none for
 
 Restart: <none needed | needed, and why>
 QoL: <what the player notices>
-Sync test (dev, <switch> on): <steps Sync-Agent runs in Studio and what to expect, including no console errors>
+Sync test (dev, <switch> on): <steps the author runs in Studio and what to expect, including no console errors>
 ```
 
-On PASS or SAME_CODE, arm auto-merge with a merge commit (`gh api -X PUT repos/<owner>/<game-repo>/pulls/N/ccr/auto_merge -f merge_method=MERGE`). If GitHub answers that the PR is already clean, merge it at the reviewed sha instead. Skip PRs labelled `on-hold`. Then send Sync-Agent the Sync test line and tell the author.
+On PASS or SAME_CODE, arm auto-merge with a merge commit (`gh api -X PUT repos/<owner>/<game-repo>/pulls/N/ccr/auto_merge -f merge_method=MERGE`). If GitHub answers that the PR is already clean, merge it at the reviewed sha instead. Skip PRs labelled `on-hold`. Then tell the author, with the Sync test line: the author runs it.
