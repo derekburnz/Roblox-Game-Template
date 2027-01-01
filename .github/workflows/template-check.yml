@@ -31,5 +31,17 @@ jobs:
       - name: PyYAML for the workflow and form parse
         run: python3 -m pip install --quiet pyyaml
 
-      - name: Run the template check
-        run: bash tools/check-template.sh
+      # The installer and `rokit install` look releases up through the GitHub API. With the job's own token the
+      # rate limit is per repo, far above the unauthenticated limit shared by a runner IP.
+      - name: Install Rokit and the pinned toolchain (starter-game-repo/rokit.toml)
+        working-directory: starter-game-repo
+        env:
+          GITHUB_PAT: ${{ github.token }}
+        run: |
+          curl -fsSL https://raw.githubusercontent.com/rojo-rbx/rokit/main/scripts/install.sh | bash
+          echo "$HOME/.rokit/bin" >> "$GITHUB_PATH"
+          "$HOME/.rokit/bin/rokit" authenticate github --token "$GITHUB_PAT" --skip-verify
+          "$HOME/.rokit/bin/rokit" install --no-trust-check
+
+      - name: Run the template check, the trial game's gate included
+        run: bash tools/check-template.sh --gate

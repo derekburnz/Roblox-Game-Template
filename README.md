@@ -77,7 +77,7 @@ This is the way of working the first game ended up with. Each line is a rule in 
 
 ## Working on the template itself
 
-- `bash tools/check-template.sh` is this repo's own check. It runs the starter's library checks, makes a trial game in a temp folder with `tools/make-game.sh`, and runs that game's checks: the scripted checks on a real change, the unit tests, the strict type check and the UI gate. Run it before every pull request here.
+- `bash tools/check-template.sh` is this repo's own check. It runs the starter's library checks, makes a trial game in a temp folder with `tools/make-game.sh`, and runs that game's checks: the scripted checks on a real change, the unit tests, the strict type check and the UI gate. Run it before every pull request here. CI runs it with `--gate`, which adds the trial game's Rokit gate (Rojo, luau-lsp, Selene, StyLua).
 - Nothing tied to one game goes in this repo: no game names, ids, player data or numbers.
 - A problem found while using the template: open an issue here with the "Problem with the template" form.
 - The library layout follows [FileDriven-Architecture](https://github.com/derekburnz/FileDriven-Architecture), which is the same method without the Roblox parts. Reusable models, UI kits and code from earlier games are in [Roblox-Asset-Library](https://github.com/derekburnz/Roblox-Asset-Library).

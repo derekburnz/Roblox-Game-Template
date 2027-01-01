@@ -1,8 +1,11 @@
 #!/usr/bin/env bash
 # The template's own check: does a game made from it start clean? Run before every pull request to this repo.
 #
-#   bash tools/check-template.sh            everything below; the Node steps are skipped when node is not installed
+#   bash tools/check-template.sh            steps 1 to 4; the Node steps are skipped when node is not installed
 #   bash tools/check-template.sh --no-node  leave the Node steps out (the unit tests, the UI gate, the switch test)
+#   bash tools/check-template.sh --gate     also step 5, the Rokit gate. Needs rojo, luau-lsp, selene and stylua on
+#                                           PATH at the versions in starter-game-repo/rokit.toml, and a network
+#                                           that reaches Roblox's API list (Selene fetches it). CI runs this.
 #
 # 1. The starter as shipped: its library checks pass (links, guides, skills list, tools list, vault pages) and
 #    every workflow and issue form parses.
@@ -12,12 +15,23 @@
 #    and the same change with its three files must pass.
 # 4. With Node: the trial game's strict type check, unit tests, UI gate and switch script test.
 #
-# It writes only in a temp folder, which it removes. The Rokit gate (Rojo, luau-lsp, Selene, StyLua) is not run
-# here: it needs the pinned tools, and a game's own CI runs it on its first pull request.
+# 5. With --gate: the trial game's check gate (Rojo sourcemap, luau-lsp, Selene, StyLua).
+#
+# It writes only in a temp folder, which it removes.
 set -euo pipefail
 
 NODE=1
-[ "${1:-}" = "--no-node" ] && NODE=0
+GATE=0
+for arg in "$@"; do
+	case "$arg" in
+	--no-node) NODE=0 ;;
+	--gate) GATE=1 ;;
+	*)
+		echo "unknown option $arg (see the top of this file)" >&2
+		exit 2
+		;;
+	esac
+done
 HERE=$(cd "$(dirname "$0")/.." && pwd)
 STARTER=$HERE/starter-game-repo
 PY=$(command -v python3 || command -v python || true)
@@ -133,6 +147,16 @@ if [ "$NODE" = 1 ] && command -v node >/dev/null 2>&1 && command -v npm >/dev/nu
 	) || bad "a Node check on the trial game"
 else
 	echo "== 4. Node checks skipped (no node, or --no-node)"
+fi
+
+if [ "$GATE" = 1 ]; then
+	step "5. the trial game's check gate"
+	(
+		cd "$TRIAL/games/trial-game"
+		bash ./check.sh
+	) || bad "the check gate on the trial game"
+else
+	echo "== 5. the Rokit gate was not run (pass --gate where the pinned tools are installed)"
 fi
 
 if [ "$fail" != 0 ]; then
