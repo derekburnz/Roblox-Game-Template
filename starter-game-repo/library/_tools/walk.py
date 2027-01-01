@@ -16,8 +16,9 @@ to read, what to write and how the work is checked. A person still walks one are
   6. Setup is finished. --kit skips this part; only the kit's own repo uses it.
      - CLAUDE.md has the kit's shape, the headings Never and Rules. A CLAUDE.md the project had before the kit
        was copied in fails here until its rules are merged into that shape.
-     - One board was picked: not both board/ and .github/ISSUE_TEMPLATE/, and no "<!-- board:" comment left.
+     - One board was picked: not both board/README.md and tools/claim.sh, and no "<!-- board:" comment left.
      - No fill-in mark is left in a page or a config file: the text "<FILL:" outside library/_templates/.
+     The last two look only where the kit's own files live (PLACES below), never in the project's other files.
 
 Standard library only.
 """
@@ -35,6 +36,8 @@ SPAN = re.compile(r"`([^`\n]+)`")
 PATHLIKE = re.compile(r"^\.?[\w\-]+(?:/[\w.\-]+)+/?$")
 FENCE = re.compile(r"^\s{0,3}(```|~~~)")
 TEXT = {".md", ".txt", ".json", ".yml", ".yaml"}
+PLACES = ["CLAUDE.md", "AGENTS.md", "library", "docs/decisions", "docs/reviews", "board", "tools", ".claude",
+          ".github"]
 
 
 def headings(text: str) -> list[str]:
@@ -125,27 +128,33 @@ def main() -> int:
                 if name not in have:
                     problems.append(f"CLAUDE.md: no \"## {name}\" heading. It is not in the kit's shape: merge its "
                                     "rules into the kit's CLAUDE.md")
-        if (root / "board/README.md").is_file() and (root / ".github/ISSUE_TEMPLATE").is_dir():
-            problems.append("Both board/ and .github/ISSUE_TEMPLATE/ are here. Pick one board: "
+        if (root / "board/README.md").is_file() and (root / "tools/claim.sh").is_file():
+            problems.append("Both board/README.md and tools/claim.sh are here. Pick one board: "
                             "python3 -I tools/init.py board github, or board local")
-        for folder, names, files in os.walk(root):
-            rel = Path(folder).relative_to(root).as_posix()
-            names[:] = sorted(n for n in names if n not in {".git", "node_modules"}
-                              and (n if rel == "." else f"{rel}/{n}") != "library/_templates")
-            for name in sorted(files):
-                page = Path(folder) / name
-                if page.suffix.lower() not in TEXT:
-                    continue
-                try:
-                    lines = page.read_text(encoding="utf-8").splitlines()
-                except (UnicodeDecodeError, OSError):
-                    continue
-                for number, line in enumerate(lines, 1):
-                    for mark in re.findall(r"<FILL:[^>]*>?", line):
-                        problems.append(f"{page.relative_to(root).as_posix()}:{number}: not filled yet: {mark}")
-                    if re.search(r"<!-- board:(github|local) -->", line):
-                        problems.append(f"{page.relative_to(root).as_posix()}:{number}: a board line not settled "
-                                        "yet. Run python3 -I tools/init.py board github, or board local")
+        found: list[Path] = []
+        for place in PLACES:
+            start = root / place
+            if start.is_file():
+                found.append(start)
+                continue
+            for folder, names, files in os.walk(start):
+                rel = Path(folder).relative_to(root).as_posix()
+                names[:] = sorted(n for n in names if n not in {".git", "node_modules"}
+                                  and f"{rel}/{n}" != "library/_templates")
+                found.extend(Path(folder) / name for name in sorted(files))
+        for page in found:
+            if page.suffix.lower() not in TEXT:
+                continue
+            try:
+                lines = page.read_text(encoding="utf-8").splitlines()
+            except (UnicodeDecodeError, OSError):
+                continue
+            for number, line in enumerate(lines, 1):
+                for mark in re.findall(r"<FILL:[^>]*>?", line):
+                    problems.append(f"{page.relative_to(root).as_posix()}:{number}: not filled yet: {mark}")
+                if re.search(r"<!-- board:(github|local) -->", line):
+                    problems.append(f"{page.relative_to(root).as_posix()}:{number}: a board line not settled "
+                                    "yet. Run python3 -I tools/init.py board github, or board local")
 
     for line in problems:
         print(line)
