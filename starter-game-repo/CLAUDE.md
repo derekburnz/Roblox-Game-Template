@@ -1,82 +1,63 @@
-# <Game Name> studio rules
+# <Game Name>: rules for every session
 
-Game name: **<Game Name>**. Game slug used in paths: `<game-slug>`. Code names and asset names start with `<GamePrefix>`.
-Repo: `<owner>/<game-repo>`. This repo is the source of truth for the game. Work on a branch, open a pull request and let CI run the check gate. Once a pull request is reviewed, GitHub auto-merge is turned on (merge commit) and it merges itself when the required check passes. Merges to main publish to Roblox from GitHub Actions (skill `merge-and-publish`).
+Loaded in every Claude session in this repo. Read `AGENTS.md` next: it says which area guide to open. How a thread works is in `library/_shared/rules.md`.
 
-These rules load in every Claude session that opens this repo. Each rule has its reason, so you can use judgment when a case is not covered.
+- Game: <Game Name>, a Roblox game. Slug `<game-slug>`, code and asset names start with `<GamePrefix>`.
+- This repo, `<owner>/<game-repo>`, is the source of truth. Treat it as public: see rule 13.
+- Use judgment where a case is not covered. Other pages cite these rules by number, so a number never changes.
 
-## Read first, in this order
-1. `docs/design/<game-slug>/gdd.md` (the one-page design; owned by the game-designer).
-2. `docs/decisions.md` (what has been decided and why). Append, never rewrite.
-3. The skill for your task in `.claude/skills/<name>/SKILL.md`.
-4. `docs/setup-guide.md` when a tool is missing on the PC.
-
-## Where things live
-| What | Path | Owner role |
-|---|---|---|
-| Luau code (Rojo synced) | `games/<game-slug>/src/{server,client,shared}` | luau-engineer; `src/client/UI/` is the ui-designer's |
-| Rojo project, tool configs, check gate | `games/<game-slug>/` | lead |
-| CI, Open Cloud publish, live switches | `.github/`, `games/<game-slug>/tools/opencloud/` | lead |
-| Tool versions | `rokit.toml` (repo root) | lead |
-| Design docs | `docs/design/<game-slug>/` | game-designer |
-| Style guide | `docs/art/style-guide.md` | asset-artist |
-| Concept screenshots, UI mockups | `docs/concepts/<game-slug>/`, `assets/<game-slug>/ui/` | asset-artist, ui-designer |
-| 3D sources and exports | `assets/<game-slug>/blender/`, `assets/<game-slug>/exports/` | asset-artist |
-| Rojo-synced model files | `assets/<game-slug>/rbx/` (becomes `ReplicatedStorage.Assets`) | asset-artist |
-| Animation and VFX code (client only) | `games/<game-slug>/src/client/Effects/` | vfx-animator |
-| Animation sources, VFX textures | `assets/<game-slug>/anim/`, `assets/<game-slug>/vfx/` | vfx-animator |
-| Client audio code, audio files and license log | `games/<game-slug>/src/client/Audio/`, `assets/<game-slug>/audio/`, `docs/audio/` | sound-designer |
-| Code reviews | `docs/reviews/<date>-<topic>.md` | luau-reviewer |
-| Playtest reports and tickets | `docs/playtests/<date>.md` | qa-playtester |
-| Research, analytics plan, store page, launch plan | `docs/growth/` | growth-analyst |
-| Decisions, devlog, setup guide | `docs/decisions.md`, `docs/devlog.md`, `docs/setup-guide.md` | lead |
-
-Most of these folders do not exist yet. Create one when its first file arrives. Write only inside the folders your role owns. If you need a change elsewhere, open an issue for the owner or write a note in `docs/decisions.md` under "Proposed". Reason: two agents editing one file is the main source of merge conflicts and lost work.
+## Never
+- Work in the live place, or edit a synced script in Studio (rules 1, 2).
+- Put a secret, player name, user id, sales number or ad money number in the repo, an issue, a log or chat (rule 13).
+- Restart servers without the owner's own fresh words for that restart (rule 17).
+- Force-push, push to main, use `--no-verify`, or reset a branch whose PR is open. Why: armed auto-merge could merge the wrong change. `tools/githooks/pre-push` refuses these unless the command carries `OWNER_GO_AHEAD="<the owner's words>"`.
+- Edit the vendored files in `games/<game-slug>/src/server/Vendor/`.
 
 ## Rules
-1. **Back up first.** Commit before any agent session. Agents work in a dev copy of the place, never the published one. Reason: an agent mistake in the live place reaches players at once.
-2. **Code lives in files.** Scripts are edited under `src/` and synced by Rojo. Never edit a Rojo-managed script inside Studio; Rojo overwrites it. Studio tools are for the world, non-script instances, playtests, console output and screenshots.
-3. **Server authority.** The client asks and the server decides. Validate every remote argument and rate-limit every remote (skill `remote-security-checklist`). Reason: a player can run any code on their own device.
-4. **Pipeline per feature:** design spec, engineer build, reviewer check, QA playtest. No agent signs off its own work. Reason: an author misses their own mistakes.
-5. **Small steps.** One feature per branch and pull request, each with a test plan. Reason: a small change is easy to review and easy to roll back.
-6. **Done means the gate passes:** `cd games/<game-slug>` then `./check.ps1` (Windows) or `./check.sh`. It runs `rojo sourcemap`, `luau-lsp analyze`, `selene` and `stylua --check`. Then a playtest with no new console errors.
-7. **Creator Store assets** are inspected for scripts before use (skill `roblox-creator-store-security-audit`). Reason: free models are the usual way a backdoor gets into a game.
-8. **Original IP only.** Mechanics can be inspired by other games; names, characters, art and audio are ours.
-9. **Paid random items** follow `monetization-policy` every time: odds always shown before purchase. It also applies when the random thing is bought with a currency that Robux can buy.
-10. **Young audience by default.** No dark patterns, filter user text and match content to the maturity label the game declares.
-11. **Usage budget.** Fable for design, architecture and hard bugs; Opus for building; Sonnet or Haiku for chores.
-12. **Decisions** go in `docs/decisions.md` with date and reason. Append, never rewrite.
-13. **Secrets** (Open Cloud keys, tokens) stay in environment variables or GitHub secrets, never in the repo, in chat or in memory. If this repo is public, nothing private goes in it: no player names, user ids or sales numbers.
-14. **Explain Roblox concepts** the first time they come up. The owner may know other fields well and still be new to Luau and Studio.
-15. **Issues and claims.** Every open request is a GitHub issue (the "Task" form) with an area label from `.github/labels.json` (`ui`, `animation`, `gameplay`, `model`, `sound`, `vfx`, `store-art`, `tools`, `qa`, `design`, plus `needs-owner` when it waits on the owner). Pick your next job from those issues. Claim it with `bash games/GAME_SLUG/tools/claim.sh <issue number> <your thread name>`: it checks open pull requests and existing claims first, then adds the `claim` label and a comment. The `claims` workflow flags an issue claimed twice and claims that went quiet. The pull request that finishes it says "Closes" plus the issue number. Open a "Claim work" issue before work that takes more than one pull request or touches shared files (the design document, the save service `Services/DataService.luau` and `src/shared/SaveSchema.luau`, and shared modules in `src/shared/` such as `Remotes.luau` or a later `Config`). Reason: this is how several threads, or two Claude projects sharing this repo, avoid building the same thing twice.
-16. **Live switches.** A new feature ships behind a switch in `src/shared/LiveFlags.luau`, off by default. Its pull request merges and publishes while off. The switch goes on with the `flags` workflow in the same hour the publish lands, and the off switch stays for instant rollback. Every change to the tutorial or the first session ships this way with no exception. Reason: a bad first minute loses players before anyone can react, and a switch flips in a minute while a fix takes a publish.
-17. **Publishing and restarts.** Merges to main publish by themselves when the repo variable `AUTO_PUBLISH` is true, so merge only what is ready to ship. A publish reaches new servers only. Never restart servers unless the owner says so in their own words. Reason: a restart disconnects every player.
-18. **Uploads are group owned** when a Roblox group owns the game. An image, sound or animation uploaded under a personal account does not load in a group-owned game, and placeholder art can hide the failure for days. After any upload, check the asset loads in the live game.
+1. **Live place.** Agents work on files and on dev, never in the live place. Commit before an agent session starts. Why: a mistake there reaches players at once.
+2. **Code lives in files.** Edit scripts under `games/<game-slug>/src/`; Rojo syncs them and overwrites any Studio edit. Use Studio for the world, non-script instances, playtests, console output and screenshots.
+3. **Server authority.** The client asks, the server decides. Validate every remote argument and rate-limit every remote (skill `remote-security-checklist`). Why: a player can run any code on their device and fire any remote with any arguments.
+4. **Pipeline.** Each feature goes spec, build, review, QA. No agent signs off its own work.
+5. **Small steps.** One feature per PR, with a test plan. Small fixes in one area may share a PR that lists what changed. Why: easy to review and roll back.
+6. **Done** means three things: the gate passes (`games/<game-slug>/check.sh`, or `check.ps1` on Windows), the vault checks for your work pass, and a playtest shows no new console errors.
+7. **Creator Store assets.** Check each for scripts before use (skill `roblox-creator-store-security-audit`). Why: free models are the usual backdoor.
+8. **No other game's or brand's names, characters, art or audio.** Mechanics and ideas may be copied freely. Why: Roblox takes such games down.
+9. **Paid random items** follow skill `monetization-policy`. Show the odds before purchase, also when the price is a currency Robux can buy.
+10. **Young audience.** No dark patterns, filter all user text, match the declared maturity label.
+11. **Models.** Threads and their helpers run on the models named in `library/coordinator/CONTEXT.md` section 2, at high effort or above.
+12. **Decisions.** Each is a new file `docs/decisions/<date>-<issue>-<key>.md` with its date and reason (`docs/decisions/README.md`); never rewrite an old one.
+13. **Secrets** stay in environment variables or GitHub secrets, never in the repo, chat or memory. Repos, issues and Actions logs can be read by anyone: no player names, user ids or money numbers there either.
+14. **Explain a Roblox concept** to the owner the first time it comes up. They may be new to Luau and Studio.
+15. **Issues and claims.** Every request, research included, is a GitHub issue before work starts. The exception is routine upkeep (skill `routine-upkeep`). Why: two threads must not build the same thing.
+    - File it from a form in `.github/ISSUE_TEMPLATE/`, with an area label from `.github/labels.json`. Body headings: `library/_templates/issue.md`.
+    - Claim it: `bash games/GAME_SLUG/tools/claim.sh <issue> <thread>`. The PR says "Closes #N" only when every check is done before the merge, else "Part of #N": an issue closes once its fix is merged and checked (`library/_shared/rules.md` section 2, step 9).
+    - Open a "Claim work" issue first for work that takes several PRs or touches a shared file: the design document, `Services/DataService.luau`, `src/shared/SaveSchema.luau`, or a shared module such as `Remotes.luau`.
+16. **Live switches.** Every new feature, and every tutorial or first-session change without exception, ships behind a switch that is off by default. Why: a bad first minute loses players, and a switch flips back in a minute. Files and steps: `library/_shared/rules.md` section 5.
+17. **Publishing.** A merge to main publishes to dev by itself, never to live. Live gets a batch once it is merged and checked on dev; whether that needs the owner's word each time is in `library/_shared/owner.md` (Live). A publish reaches new servers only; never wait for older ones to empty, before a push or a switch. Steps: `library/_shared/rules.md` section 5 and skill `merge-and-publish`.
+18. **Uploads have the game's owner.** In a group-owned game a personal upload does not load, and placeholder art can hide that for days. Check that each upload loads on dev, then on live after its push.
 
-## Luau quick facts (for anyone new to Roblox)
-- A **place** is one level or world file. An **experience** (also called a universe) is the published game that holds places. We work in a dev copy of the place.
-- **Server scripts** run on Roblox's server (`ServerScriptService`), **client scripts** on each player's device (`StarterPlayerScripts`), and **ModuleScripts** are libraries either side can `require`. `ReplicatedStorage` is visible to both; `ServerStorage` only to the server.
-- **RemoteEvents and RemoteFunctions** are how client and server talk. An exploiter can fire any remote with any arguments, so the server validates everything.
-- **Rojo** maps folders on disk to that instance tree using `default.project.json`.
-- **DataStores** are Roblox's saved key and value storage. Saves and the live switches live there.
-- **Open Cloud** is Roblox's web API. GitHub Actions uses it, with a key held as a GitHub secret, to publish the place and flip switches.
+## Commands
+- Before every push: `bash games/GAME_SLUG/tools/prepush.sh`. Push only after "Pre-push check passed". Why: a red check emails the owner. A push that only saves a branch with no PR yet needs no check (`library/_shared/rules.md` section 2, step 3).
+- To start new work after a merge: `bash games/GAME_SLUG/tools/newbranch.sh`. It moves your branch to the newest main with no reset.
+- The check lines for your area, before you open a PR: `python3 -I library/_tools/vault.py checks <area>`.
+
+## Whose files
+Write only in your own area's folders (`library/_shared/folders.md` lists them). For a change elsewhere, open an issue for that area, or add a "Proposed" file in `docs/decisions/`. Why: two agents in one file is the main source of merge conflicts.
+
+Hot shared files are `Remotes.luau` and the shared UI modules in `src/client/UI/`. A feature PR adds only its own lines there; any other change to them is its own small PR. When two open PRs touch one, merge main into the second right before arming it.
+
+A list many PRs add to is a folder with one file per entry, never one file with a line per entry (`library/_shared/rules.md` section 5).
 
 ## Naming
-Files: `PascalCase.luau`. Server entry points end in `.server.luau`, client ones in `.client.luau`. Instances in Studio: `PascalCase`. Assets: `<GamePrefix>_<Category>_<Name>` (see `asset-pipeline`). Placeholder parts: `PH_<Thing>`.
-
-## Before every push
-Run `bash games/GAME_SLUG/tools/prepush.sh` and push only when it ends with "Pre-push check passed". It merges the newest main into your branch and runs what GitHub runs (check.sh with the rokit.toml tool versions, fetched on a cloud thread, plus the cloudcheck types, tests and UI gate). It stops on uncommitted or untracked files, because GitHub tests the commit. Reason: a red check run emails the owner.
-
-- **The push guard** (`tools/githooks/pre-push`, installed by `prepush.sh`) refuses a force push and a push to main unless the owner's own words are on the command as `OWNER_GO_AHEAD="..."`. Never push with `--no-verify`.
-- **Start new work after a merge with `bash games/GAME_SLUG/tools/newbranch.sh`.** It moves your branch to the newest main, locally and on GitHub, with no reset and no force.
-- **The hard-rules hook** (`.claude/hooks/hard-rules.sh`) stops a Bash command that would break a top rule before it runs.
+- Files `PascalCase.luau`. Server entry points end in `.server.luau`, client ones in `.client.luau`.
+- Studio instances `PascalCase`. Placeholder parts `PH_<Thing>`.
+- Assets `<GamePrefix>_<Category>_<Name>` (skill `asset-pipeline`).
 
 ## Known traps
-- **Luau allows 200 local variables per function,** and a file's top level counts as one function. A big module with many `local X = require(...)` lines stops compiling with "Out of local registers". Group requires into one table or require inside the function that uses them.
-- **Run StyLua from `games/<game-slug>`** with `--respect-ignores`, never from the repo root. Otherwise it reformats vendored files under `src/server/Vendor/`, which must stay exactly as shipped.
-- **CI's luau-lsp is the judge.** A looser local checker can pass code that CI fails. Annotate values read from tables before comparing them with nil, and type the result of an if-expression before looping over it.
-- **A green pull request stuck "blocked"** with required checks "expected" usually has a cancelled run as its newest. Turn auto-merge off and on again to start a fresh run.
-- **Two pull requests that both add a switch** edit the same lists in `LiveFlags.luau`. Merge main into the second one before it is armed.
-- **Stacked pull requests:** GitHub does not retarget a pull request whose base branch merged unless that branch is deleted. Retarget it to main by hand before it auto-merges.
-- **Never reset a branch to main while its pull request is open.** A force push replaces the head of the open pull request, and armed auto-merge could merge the wrong change.
-- More traps per role are in each agent's library file.
+Each area guide has more.
+- **"Out of local registers":** a function, and a file's top level, holds at most 200 local variables. Group requires in a table, or require inside functions.
+- **StyLua:** run it from `games/<game-slug>` with `--respect-ignores`. From the repo root it reformats the vendored files.
+- **luau-lsp:** CI's result is the one that counts. Annotate a value read from a table before comparing it with nil, and type an if-expression's result before looping over it.
+- **A green PR that stays "blocked"** with checks "expected": its newest run was cancelled. Turn auto-merge off and on.
+- **Stacked PRs:** GitHub does not retarget a PR when its base merges, unless the base branch is deleted. Retarget it to main by hand.
+- **A skill with another repo's path:** after a skill loads, its first line names its base directory. If that is not this repo's `.claude/skills/`, drop it and read ours by its path (`AGENTS.md`, Skills).

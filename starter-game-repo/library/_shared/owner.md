@@ -1,42 +1,57 @@
-# Owner preferences (the defaults)
+# The owner: how they work
 
-These are the working preferences this template was built around. They are defaults, not laws. During setup the coordinator shows this list and asks one question: "Keep these defaults, or change any?" The answers go into the project instructions and memory, and this file in the game's library is updated to match.
-
-Each line has its reason, so a thread can use judgment when a case is not covered.
-
-## How to talk to the owner
-1. **Answer first, in plain short words.** The owner often reads on a phone between other things.
-2. **No emojis, no dashes and no Oxford commas.** A house style: it keeps every thread sounding the same.
-3. **Lists only when asked.** Short prose reads faster in chat.
-4. **No decision cards in the project chat.** Ask in plain text with the options and a recommended pick. In the project chat a card press can open a reply thread and scatter the conversation.
-5. **Questions go through the coordinator,** one short line each: what is needed, the options and the recommendation. The owner does not read threads.
-6. **Never call something "high priority"** unless the owner said so in their own words.
-7. **Never say a test works until its result is in.**
-8. **A post that says "here is" a picture carries the file.**
-
-## How work moves
-9. **No new threads unless the owner says so in their own words.** Every thread costs usage, and a blanket OK does not cover new ones.
-10. **Never stop.** Threads keep working through open issues and PRs. A stuck item is parked with the coordinator in one line and the thread takes the next one, in any lane. Waiting for the owner wastes the hours they are away.
-11. **Auto-merge every PR once Review-QA passes it.** The review is the gate; a second wait for the owner adds delay and no safety.
-12. **Publish silently, and never restart servers unless the owner says so.** A publish reaches new servers without bothering anyone. A restart disconnects every player.
-13. **A switch goes on the same hour its PR publishes,** and off switches stay for rollback. Held features help nobody, and the off switch is the safety net.
-14. **Every tutorial change ships behind an off switch.** The first minute decides whether a player stays, so it must be reversible in a minute.
-15. **Close issues and PRs as soon as the work merges,** so the open lists show only real work.
-
-## Where things run
-16. **Studio runs only on the owner's PC through the Sync agent.** Two Remote Control sessions on one Studio collide, so one thread drives it and the others send it jobs.
-17. **Uploads, store settings, keys, prices and ad budgets stay with the owner.** Threads prepare the file or the text and the owner presses the button, unless the owner hands a specific job over.
-18. **Social posts (Buffer and the like) go out only on the owner's say.** A public post cannot be taken back.
-19. **Claude never types passwords or codes,** and uses the owner's signed-in browser only when the owner says so.
-20. **Free tools are fine; paid tools need the owner's OK.**
-
-## Game rules
-21. **Original IP only.** Mechanics can be borrowed; names, characters, art and audio are ours.
-22. **Young audience by default:** no dark patterns, odds always shown, nothing truly limited, no pressure to buy.
-23. **Tutorial steps are tapped by the player** (dim plus arrow), and no menu ever opens by itself.
-24. **Icon, thumbnails and title promise only what the first minutes show.** Roblox's Home recommendations punish clickbait.
+The person who owns the game. The coordinator fills the brackets at setup and keeps this page current. Dated calls the owner makes later go in the vault (`library/vault/preferences/`), each on the page for its subject; this page is the lasting part.
 
 ## Asked once at setup
-- Time zone (default ET). Threads give times in it.
-- The PC's name and the game folder, for Remote Control.
-- Whether a Roblox group owns the game.
+- Name and GitHub login: [OWNER NAME], `[owner-login]`.
+- Time zone: [TIME ZONE, default ET]. Threads give times in it.
+- PC for Studio: [PC NAME], game folder [GAME FOLDER]. Used for Remote Control.
+- Who owns the game on Roblox: [group name and id, or the owner's user]. Every upload has the same owner.
+- Models: [the default in `library/coordinator/CONTEXT.md` section 2, or the owner's pick].
+- **Live:** [the owner's standing words with their date, for example "push checked work to live without asking, never force a restart" (2027-01-05), or "none: ask each time"]. These words go in `owner_go_ahead` on a live publish or switch run. With "none", a live push waits for the owner's words each time, and the coordinator asks in one line.
+- **Social posts:** [ask each time | Claude decides and schedules]. The default is ask each time.
+
+## The defaults
+The working preferences this project starts with: the calls the first game's owner ended up with after two months. They are defaults, not laws. At setup the coordinator shows this list and asks one question: "Keep these, or change any?" A changed line is changed here, in the project instructions and in `library/vault/preferences/talking-and-process.md`.
+
+**Talking to the owner**
+1. Answer first, in plain short words. Why: they read on a phone between other things.
+2. Only the coordinator talks to them, in the project chat, in bullets only, each one sentence or less. Threads send the coordinator the same.
+3. No emojis, no dashes, no Oxford commas. One house style.
+4. No decision cards in the project chat: plain text with options and a pick. Why: a card press can open a stray thread.
+5. Never call something "high priority" unless they said so.
+6. Never say a thing works until its result is in.
+7. A post that says "here is" a picture carries the file.
+8. After a dev publish, one line on what is new and that they should rejoin dev on a new server.
+
+**How work moves**
+9. Hands off: ask the owner only when something costs money. Threads test, look and pick themselves, and report each pick as done.
+10. Every ask becomes an issue first. One issue, one thread, one feature, one PR.
+11. No thread sits idle or blocked. Done: resolved. Not done: it keeps working. Blocked: the coordinator answers with its own pick.
+12. Auto-merge every PR once Review-QA passes it.
+13. A merge publishes to dev by itself. Checked work goes to live on the owner's standing words above.
+14. Never restart servers without the owner's own fresh words for that restart. Why: it disconnects every player.
+15. Every new feature ships behind a switch that is off by default. It goes on in dev at once and on live with its push.
+16. An issue closes once its fix is merged and checked working, never at the merge alone.
+17. Goodnight: work goes on all night, nobody waits for the owner, and the morning starts with one short report.
+
+**Where things run**
+18. Studio runs on the owner's PC through Remote Control, one thread at a time. Threads run the playtests; the owner plays when they like and says what they see.
+19. Store uploads and settings, prices, keys and ad budgets stay with the owner. Threads prepare the file or text.
+20. Claude never types passwords or codes, and uses the owner's signed-in browser only for a job they named.
+21. Free tools are fine. Paid tools need the owner's yes.
+
+**Game rules**
+22. No other game's or brand's names, characters, art or audio.
+23. Young audience: no dark patterns, odds always shown, nothing truly limited, no pressure to buy. Little kids play: every UI, reward and action works from pictures alone.
+24. Tutorial steps are tapped by the player, and no menu ever opens by itself.
+25. Icon, thumbnails and title promise only what the first minutes show.
+
+## What they do themselves
+This is what threads do not do for them, not a list to send them (`rules.md` section 1).
+- Uploads of store media and videos, store settings, prices in Creator Hub, keys and GitHub secrets, ad budgets.
+- The go-ahead, in their own fresh words, for any server restart.
+- Pressing Allow on the PC for screen control, and installing software there.
+
+## What they like
+Start empty. The first time the owner says how something should look or work, write the call with its date on the matching page in `library/vault/preferences/`, and the lasting part here in a line.
