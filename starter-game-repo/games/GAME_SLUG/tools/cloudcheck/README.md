@@ -24,7 +24,7 @@ node uigate.mjs --profile phone --scene Example --out /tmp/look   # one scene at
 | `roblox-shim.luau` | A small fake Roblox (`game`, `task`, `Enum`, `Vector3`, `UDim2` and friends) for pure modules. DataStores, Players events and `Instance.new` in the world are not there on purpose: a module that needs them is tested in Studio. |
 | `world-shim.luau`, `ui-shim.luau` | The fuller fake Roblox the UI gate uses: a client with PlayerGui, camera and input, signals on a virtual clock and Roblox's 2D layout. |
 | `uigate.mjs`, `uigate-checks.mjs` | The UI gate: builds the real UI (`src/client/UI`) at each screen size, opens every scene and fails on buttons too small to tap (44 px on touch, 36 px with a mouse), text under 9 px, anything off screen or under Roblox's top bar, more than two fonts, and anything that keeps flickering once settled. |
-| `uigate-scenes.luau` | What the gate opens. `setup()` starts the UI as `Controllers/UIController` does; each entry in `SCENES` opens one window. **Add a scene for every new window.** |
+| `uigate-scenes.luau`, `uigate-scenes/` | What the gate opens. `setup()` starts the UI as `Controllers/UIController` does. Each file in `uigate-scenes/` adds one scene, so two pull requests never edit the same list. **Add a scene file for every new window** (copy `uigate-scenes/Example.luau`). |
 | `uigate-baseline.json` | Known findings that do not fail. Starts empty; keep it that way where you can. `node uigate.mjs --update-baseline` rewrites it from a full run. |
 | `enum-keep.txt` | Enums kept in the type definitions (the full list is too big for the WebAssembly checker). Add a name here if you see `Unknown type 'Enum.X'`. |
 

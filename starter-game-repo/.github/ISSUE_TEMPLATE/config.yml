@@ -1,0 +1,3 @@
+# Every issue uses a form: no blank issues. An issue written from a form names its files, its reading and what done
+# means, and such issues are finished more often.
+blank_issues_enabled: false

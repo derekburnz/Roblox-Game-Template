@@ -1,0 +1,54 @@
+# A question to answer before building (research starts as an issue too). The answer is a file
+# (docs/ or library/areas/<area>/) or a Claude Doc linked on the issue, never only a chat message.
+name: Research
+description: A question to answer, with what the answer is for.
+labels: [research]
+body:
+  - type: input
+    id: question
+    attributes:
+      label: Question
+      description: One line.
+    validations:
+      required: true
+  - type: textarea
+    id: for
+    attributes:
+      label: What the answer is for
+      description: The decision or build it feeds.
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options: [growth, design, tools, gameplay, ui, model, store-art, vfx, animation, sound, qa]
+    validations:
+      required: true
+  - type: textarea
+    id: done
+    attributes:
+      label: Done means
+      description: Where the answer goes and what it must hold, as tick boxes.
+      value: |
+        - [ ] 
+    validations:
+      required: true
+  - type: textarea
+    id: sources
+    attributes:
+      label: Sources to start from
+  - type: textarea
+    id: skills
+    attributes:
+      label: Read first
+      description: Exact skills and CONTEXT files the thread reads, from the area's CONTEXT.md, for example "areas/ui/CONTEXT.md; skills ui-review, roblox-gui; library/areas/design/tutorial.md". The thread reads these and nothing else.
+    validations:
+      required: true
+  - type: input
+    id: related
+    attributes:
+      label: Related issues
+      description: Issue numbers this depends on or touches the same files as, or "none".
+    validations:
+      required: true

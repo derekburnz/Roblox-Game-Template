@@ -1,7 +1,8 @@
 --!strict
 return function()
-	local Shared = game:GetService("ReplicatedStorage").Shared
-	local LiveFlags = require(Shared.LiveFlags)
+	local LiveFlags = require(game:GetService("ReplicatedStorage").Shared.LiveFlags)
+	-- WaitForChild and not a dotted path: the type checker's tree does not know the switch folder
+	local switchFolder = game:GetService("ReplicatedStorage"):WaitForChild("Shared"):WaitForChild("LiveFlagSwitches")
 
 	describe("LiveFlags.resolve", function()
 		it("keeps an unknown or on-by-default switch on unless the store says false", function()
@@ -29,7 +30,7 @@ return function()
 	describe("the switch files", function()
 		it("gives every file in LiveFlagSwitches a key, in name order", function()
 			local files = {}
-			for _, entry in Shared.LiveFlagSwitches:GetChildren() do
+			for _, entry in switchFolder:GetChildren() do
 				table.insert(files, entry.Name)
 			end
 			table.sort(files)

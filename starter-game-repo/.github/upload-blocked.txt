@@ -1,0 +1,2 @@
+# Files that are never uploaded to Roblox, under any name: one sha256 per line, then a short reason.
+# A file goes here when Roblox refused it or Review-QA failed it for a shape that could be misread.

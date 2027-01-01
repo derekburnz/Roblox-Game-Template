@@ -1,0 +1,46 @@
+# Issue forms: the Task, Bug and Research forms ask for an Area and say whether the fix is Simple. A form
+# cannot set a label from a dropdown, so this job reads the issue body when it is opened or edited and adds the area
+# label (only one of the area labels in .github/labels.json) and `simple` when the box says yes. It only adds labels,
+# never removes one, so an issue filed through the API with its labels already set is left as it is.
+name: issue-labels
+
+on:
+  issues:
+    types: [opened, edited]
+
+permissions:
+  issues: write
+
+concurrency:
+  group: issue-labels-${{ github.event.issue.number }}
+  cancel-in-progress: false
+
+jobs:
+  labels:
+    name: Area and simple labels from the form
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Read the form and add the labels
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          NUMBER: ${{ github.event.issue.number }}
+          BODY: ${{ github.event.issue.body }}
+        run: |
+          set -euo pipefail
+          # The value under a "### <heading>" line of an issue form: the first non-empty line after it.
+          field() { printf '%s\n' "$BODY" | tr -d '\r' | awk -v h="### $1" '$0 == h { f = 1; next } f && /^### / { exit } f && NF { print; exit }'; }
+          area=$(field Area | tr -d '[:space:]')
+          simple=$(field Simple | tr -d '[:space:]')
+          add=()
+          case "$area" in
+          gameplay | ui | design | tools | model | store-art | vfx | animation | sound | growth | qa) add+=("$area") ;;
+          *) echo "No known area in the form (\"$area\")." ;;
+          esac
+          [ "$simple" = yes ] && add+=(simple)
+          if [ "${#add[@]}" -gt 0 ]; then
+            args=()
+            for l in "${add[@]}"; do args+=(-f "labels[]=$l"); done
+            gh api -X POST "repos/$REPO/issues/$NUMBER/labels" "${args[@]}" --jq '[.[].name] | join(", ")'
+          fi

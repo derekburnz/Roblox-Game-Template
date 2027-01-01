@@ -391,6 +391,8 @@ local function fire(signal, ...)
 		resume(thread, ...)
 	end
 end
+-- a gate scene presses a button with UIShim.fire(UIShim.eventOf(button, "Activated"))
+UIShim.fire = fire
 UIShim.newSignal = newSignal
 UIShim.fire = fire
 
@@ -470,6 +472,7 @@ local function eventOf(instance, name)
 	end
 	return signal
 end
+UIShim.eventOf = eventOf
 UIShim.eventOf = eventOf
 
 local propSignals = setmetatable({}, { __mode = "k" })

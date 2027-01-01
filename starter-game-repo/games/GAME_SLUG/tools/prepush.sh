@@ -189,6 +189,18 @@ node run-tests.mjs
 echo "== switch script test"
 node "$GAME/tools/opencloud/flags-test.mjs"
 bash "$GAME/tools/vault-checks.sh" --selftest
+# only when the merge rules or the labels file changed: the tests of the files that act with nobody watching
+if git rev-parse -q --verify origin/main >/dev/null; then
+	changed=$(git diff --name-only origin/main HEAD)
+	if grep -qE '^\.github/(scripts/(automerge|docs-paths)\.sh|upload-(allow|blocked)\.txt)$|automerge-test\.sh$' <<<"$changed"; then
+		echo "== automerge rules"
+		bash "$GAME/tools/automerge-test.sh"
+	fi
+	if grep -qxF .github/labels.json <<<"$changed"; then
+		echo "== labels file"
+		$PY -I "$ROOT/.github/scripts/labels-check.py"
+	fi
+fi
 if [ "$QUICK" = 0 ]; then
 	echo "== UI gate"
 	node uigate.mjs --out "${TMPDIR:-/tmp}/uigate"
